@@ -3,6 +3,7 @@ export const V = Number(process.env.SPEED || 1); // accélérateur pour les test
 export const PROGRAMME = process.env.PROG?.split(',') || ['qcm','compte','quiz','devine','quiz','mime'];
 export const TOTAL = 2000; // maximum possible à chaque jeu (les deux quiz généraux comptent ensemble)
 export const POIDS = { 1: 1, 2: 1.5, 3: 2, 4: 3 }; // valeur relative des mots : facile, moyen, difficile, expert
+export const CHANCES = { 1: .45, 2: .35, 3: .14, 4: .06 }; // tirage des mots après les premiers faciles : surtout facile et moyen
 export const C = {
   intro: 20, introEquipe: 40, equipes: 10, avant: 3, epreuve: 7, resultat: 5, correctionQcm: 9, correctionQuiz: 16, minimum: 6, // minimum : durée d'affichage des réponses même si tout le monde est prêt
   bilan: 20,

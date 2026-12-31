@@ -1,32 +1,36 @@
-# Photos (Wikimedia Commons, recadrées)
+# Photos (Wikimedia Commons, redimensionnées). ATTENTION SPOILERS
 
-- toaster.jpg : Consumer Reports, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Consumer_Reports_-_Hamilton_Beach_Digital_toaster.tiff
-- ananas.jpg : Suniltg at Malayalam Wikipedia, CC BY 3.0, https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg
-- brosse.jpg : Jonas Bergsten, Public domain, https://commons.wikimedia.org/wiki/File:Toothbrush_20050716_004.jpg
-- canard.jpg : gaetanlee, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Rubber_duckies_So_many_ducks.jpg
-- cactus.jpg : WClarke, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Carnegiea_gigantea_in_Saguaro_National_Park_near_Tucson,_Arizona_during_November_(58).jpg
-- chaise.jpg : Dominik Matus, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Moravsk%C3%A1_galerie_02_-_Thonet-Mundus_k%C5%99eslo.jpg
-- tirebouchon.jpg : Alvesgaspar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Corkscrews_December_2014-1.jpg
-- velo.jpg : 齐健 from Peking, People's Republic of China, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg
-- obama.jpg : Official White House Photo by Pete Souza, Public domain, https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg
-- trump.jpg : Daniel Torok, Public domain, https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg
-- einstein.jpg : Oren Jack Turner, Public domain, https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg
-- monalisa.jpg : Leonardo da Vinci, Public domain, https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg
-- beyonce.jpg : Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Beyonc%C3%A9_-_Tottenham_Hotspur_Stadium_-_1st_June_2023_(10_of_118)_(52946364598)_(best_crop).jpg
-- macron.jpg : Nebojša Tejić, Public domain, https://commons.wikimedia.org/wiki/File:Emmanuel_Macron_2025_(cropped).jpg
-- jackson.jpg : Matthew Rolston; Distributed by Epic Records, Public domain, https://commons.wikimedia.org/wiki/File:Michael_Jackson_1983_(3x4_cropped)_(contrast).jpg
-- queen.jpg : Donald McKague, Public domain, https://commons.wikimedia.org/wiki/File:Queen_Elizabeth_II_official_portrait_for_1959_tour_(retouched)_(cropped)_(3-to-4_aspect_ratio).jpg
-- dicaprio.jpg : Raph_PH, CC BY 4.0, https://commons.wikimedia.org/wiki/File:LeoPTABFI191125-28_(cropped).jpg
-- gaga.jpg : Carlos M. Vazquez II, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Lady_Gaga_at_Joe_Biden%27s_inauguration_(cropped_5).jpg
-- snoop.jpg : Diego Serrano, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Snoop_Dogg,_WrestleMania_XL_(cropped)_(cropped).jpg
-- marilyn.jpg : Bert Parry, Public domain, https://commons.wikimedia.org/wiki/File:Monroecirca1953.jpg
-- hitler.jpg : Heinrich Hoffmann, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Hitler_portrait_crop_(cropped)(2).jpg
-- staline.jpg : Franklin D. Roosevelt Library Public Domain Photographs, Public domain, https://commons.wikimedia.org/wiki/File:StalinCropped1943.jpg
-- kim.jpg : Владимир Смирнов / ТАСС, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Kim_Jong-un_and_Vladimir_Putin_(2023-09-13)_12_(cropped_2).jpg
-- vibro.jpg : Eva K., GFDL 1.2, https://commons.wikimedia.org/wiki/File:Vibratoren_bunt_DSCF7424.jpg
-- cercueil.jpg : Nabokov, CC BY 3.0, https://commons.wikimedia.org/wiki/File:CoffinShopWarsaw.jpg
-- capote.jpg : User Flegmus on pl.wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Kondom.jpg
-- corbillard.jpg : U.S. Navy Lt. Cdr. Jame Campbel, Public domain, https://commons.wikimedia.org/wiki/File:Reagan_hearse.jpg
-- chaiseelec.jpg : Please provide photo credit to: Florida Department of Corrections/Doug Smith., Public domain, https://commons.wikimedia.org/wiki/File:Florida_electric-chair.jpg
-- urne.jpg : Sailko, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Urna_cineraria_in_alabastro_da_abbazia_delle_tre_fontane_(via_laurentina),_0-50_dc_ca..JPG
-- poupee.jpg : Photograph own work, mannequin created by www.dsdoll.com, with permission granted from dsd, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Sandy_sex_doll_or_poseable_mannequin.jpeg
+- 102.jpg : Bernhard Holub, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_-_Austrian_World_Summit_2026_BHO-2906.jpg
+- 129.jpg : Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:EltonDocBFILFF101024_(4_of_17)_(cropped).jpg
+- 217.jpg : JeffreyGammon, CC BY 4.0, https://commons.wikimedia.org/wiki/File:American_Flamingo_JG.jpg
+- 220.jpg : de.User Einer_flog_zu_Weit; edited by user Jaybear, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Naked-Mole-Rat_extracted-on-white-background.jpg
+- 248.jpg : Eva Rinaldi, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Rowan_Atkinson,_2011.jpg
+- 276.jpg : Kremlin.ru, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Vladimir_Putin_(2026_02_23)_(3x4_cropped;_Rule_of_thirds).jpg
+- 287.jpg : No machine-readable author provided. Eddau~commonswiki assumed (based on copyright claims), Public domain, https://commons.wikimedia.org/wiki/File:Mr_M%27s_Complete_Denture2.jpg
+- 295.jpg : F. W. Murnau / Henrik Galeen, Public domain, https://commons.wikimedia.org/wiki/File:Nosferatu_(1922)_-_Count_Orlok_Standing_In_A_Wooden_Doorway_(Greyscale)_(cropped_02).png
+- 297.jpg : MONNIN Jacques, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:M0354_000727-005_1.jpg
+- 302.jpg : Hongreddotbrewhouse, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg
+- 343.jpg : Gage Skidmore, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Elon_Musk_-_54820081119_(3x4_cropped,_Rule_of_thirds).jpg
+- 346.jpg : GodeNehler, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:MEK_II-371.jpg
+- 358.jpg : Jörg Hempel, CC BY-SA 2.0 de, https://commons.wikimedia.org/wiki/File:Erinaceus_europaeus_LC0119.jpg
+- 386.jpg : Bryan Berlin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:George_Clooney_Jay_Kelly-19_(cropped).jpg
+- 399.jpg : , Public domain, https://commons.wikimedia.org/wiki/File:Snail1web.jpg
+- 429.jpg : , CC BY 3.0, https://commons.wikimedia.org/wiki/File:Suppositories.jpg
+- 433.jpg : User:Martin Möller, CC BY-SA 2.0 de, https://commons.wikimedia.org/wiki/File:Classical_Guitar_two_views2.png
+- 439.jpg : Nikodem Nijaki, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Gas_mask_MUA_IMGP0157.jpg
+- 497.jpg : MarkBuckawicki, CC0, https://commons.wikimedia.org/wiki/File:Men%E2%80%99s_Room_Urinals.jpg
+- 587.jpg : Kropsoq, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg
+- 609.jpg : Scottperry, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Squat-toilet-with-tank.jpg
+- 612.jpg : Harald Krichel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Angelina_Jolie-643531_(cropped).jpg
+- 619.jpg : Tommy Gildseth, CC BY 3.0, https://commons.wikimedia.org/wiki/File:IndyStands.jpg
+- 669.jpg : Claude TRUONG-NGOC, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Serge_Gainsbourg_par_Claude_Truong-Ngoc_1981.jpg
+- 671.jpg : SIGMA, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Rihanna_Fenty_2018.png
+- 726.jpg : Harald Krichel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Brad_Pitt-69858.jpg
+- 745.jpg : Georges Biard, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Christophe_Lambert_et_Jean_Dujardin_(Cropped).jpg
+- 776.jpg : Guillermo Kahlo, Public domain, https://commons.wikimedia.org/wiki/File:Frida_Kahlo,_by_Guillermo_Kahlo.jpg
+- 911.jpg : Gary Alpert, CC BY 2.5, https://commons.wikimedia.org/wiki/File:American-cockroach.jpg
+- 918.jpg : Fred Hsu (Wikipedia:User:Fred Hsu on en.wikipedia), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg
+- 932.jpg : Richard Arthur Norton, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Gravestone_of_Andrew_Drake.jpg
+- 942.jpg : Brandon Blinkenberg, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Toiletpapier_(Gobran111).jpg
+- 955.jpg : I. Columbina, ad vivum delineavit. Paulus Fürst Excud〈i〉t., Public domain, https://commons.wikimedia.org/wiki/File:Paul_F%C3%BCrst,_Der_Doctor_Schnabel_von_Rom_(Holl%C3%A4nder_version).png
+- 971.jpg : Dionheart, CC0, https://commons.wikimedia.org/wiki/File:C%C3%A9line_Dion._La_Plenitude_Arena,_Par%C3%ADs._2026._06_(cropped).jpg

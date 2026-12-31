@@ -1,6 +1,6 @@
 // Logique de partie : l'état `r` est du JSON pur (sauvegardable), aucune entrée/sortie ici.
 import { randomBytes } from 'node:crypto';
-import { C, V, PROGRAMME, MANCHES, TOTAL, POIDS } from './config.js';
+import { C, V, PROGRAMME, MANCHES, TOTAL, POIDS, CHANCES } from './config.js';
 import qcm from './content/qcm.js';
 import culture from './content/culture.js';
 import films from './content/films.js';
@@ -61,7 +61,7 @@ function word(r, g, lvl) { // jamais deux fois le même mot dans une partie, tou
   const c = libres(l), w = c[Math.floor(Math.random() * c.length)];
   vus.push(w); return w;
 }
-const hasard = () => 1 + Math.floor(Math.random() * 4);
+const hasard = () => { let x = Math.random(); return [1, 2, 3, 4].find(l => (x -= CHANCES[l]) < 0) || 1; };
 function layout(n, kind) { // plateau 100 x 56,25 : objets de taille, angle et position aléatoires, sans chevauchement ; le premier est toujours très gros
   const W = 100, H = 56.25, rnd = (a, b) => a + Math.random() * (b - a), gros = rnd(34, 41), base = Math.min(15, Math.sqrt((W * H - gros * gros * 1.25) * .5 / (n - 1)));
   const foyers = [[rnd(20, 45), rnd(14, 42)], [rnd(55, 80), rnd(14, 42)]];
@@ -161,7 +161,7 @@ function award(r) { // calcule les points UNE seule fois par jeu
   if (r.awarded[r.gi]) return; r.awarded[r.gi] = true;
   const moitie = PROGRAMME.filter(g => g === jeu(r)).length, max = TOTAL / moitie; // un jeu joué deux fois partage son total
   const passages = t => r.items.filter(i => i.team === t).length;
-  const plein = Array.from({ length: C.equipe.motsPourMax }, (_, i) => i < C.faciles ? POIDS[1] : (POIDS[1] + POIDS[2] + POIDS[3] + POIDS[4]) / 4).reduce((a, b) => a + b);
+  const plein = Array.from({ length: C.equipe.motsPourMax }, (_, i) => i < C.faciles ? POIDS[1] : [1, 2, 3, 4].reduce((s, l) => s + POIDS[l] * CHANCES[l], 0)).reduce((a, b) => a + b);
   const add = (pid, n) => { const p = P(r, pid); if (p) p.score += n; };
   const part = max / r.items.length; // valeur maximale d'une question
   for (const it of r.items) {

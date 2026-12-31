@@ -99,7 +99,7 @@ function pixel(c, p) {
 
 /* ---------- Accueil ---------- */
 const err = () => formErr ? `<p class="corail" role="alert">${esc(formErr)}</p>` : '';
-const home = () => `<div class="home" data-k="home">${SKULL('a')}${SKULL('b')}<h1>Dernier Quiz avant <em>la Fin</em></h1>
+const home = () => `<div class="home" data-k="home">${SKULL('a')}${SKULL('b')}<h1>QUI QUI C'EST QU'EST LE <em>MOINS STUPIDE&nbsp;?</em></h1>
 <div class="card in">${btn('creer', 'Créer une partie')}<p class="doux">à ouvrir sur le grand écran</p>
 <form data-f="code"><input name="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Code de la partie" required><button class="btn m">Rejoindre</button></form>${err()}</div></div>`;
 const prenom = () => `<div class="tel" data-k="prenom"><div class="corps"><div class="gros">${esc(code)}</div><h2>Ton prénom ?</h2><form data-f="nom" style="display:grid;gap:14px"><input name="nom" maxlength="16" placeholder="Prénom" autocomplete="given-name" aria-label="Prénom" required><button class="btn">J'arrive</button></form>${err()}<a href="/" class="doux">Mauvaise partie ?</a></div></div>`;

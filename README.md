@@ -1,4 +1,4 @@
-# Dernier Quiz avant la Fin
+# QUI QUI C'EST QU'EST LE MOINS STUPIDE ?
 
 - **Lancer en local** : `npm install && npm start`, puis http://localhost:3000
 - **Tester avec de faux joueurs** : `node test/bots.js http://localhost:3000 CODE 4` (marche aussi avec l'adresse Render)
