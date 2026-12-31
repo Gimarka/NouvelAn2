@@ -19,7 +19,7 @@ function seal(r) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv(
 function unseal(b) { try { const x = Buffer.from(b, 'base64'), d = crypto.createDecipheriv('aes-256-gcm', KEY, x.subarray(0, 12)); d.setAuthTag(x.subarray(12, 28)); return JSON.parse(zlib.gunzipSync(Buffer.concat([d.update(x.subarray(28)), d.final()]))); } catch { return null; } }
 
 const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do c = Array.from({ length: 4 }, () => A[crypto.randomInt(A.length)]).join(''); while (rooms.has(c)); return c; };
-const add = (r, restored = false) => { const R = { r, socks: new Set(), dirty: true, restored }; rooms.set(r.code, R); return R; };
+const add = (r, restored = false) => { const R = { r, socks: new Set(), photos: new Map(), dirty: true, restored }; rooms.set(r.code, R); return R; };
 function find(code, blob) {
   let R = rooms.get(code);
   if (blob && (!R || R.restored)) {
@@ -53,6 +53,10 @@ const server = http.createServer(async (req, res) => {
     if (!it?.file) { res.writeHead(404); return res.end(); }
     return file(res, path.join(ROOT, 'content', it.file), 'private, max-age=600');
   }
+  if (m = u.match(/^\/p\/([A-Z]{4})\/([\w-]{12})$/)) { // selfies : en mémoire seulement, jamais sur disque
+    const d = rooms.get(m[1])?.photos.get(m[2]); if (!d) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=600' }); return res.end(d);
+  }
   const f = path.normalize(path.join(ROOT, 'public', u));
   if (f.startsWith(path.join(ROOT, 'public') + path.sep) && path.extname(f)) return file(res, f, u.startsWith('/fonts') ? 'max-age=604800' : 'no-cache');
   file(res, path.join(ROOT, 'public/index.html'), 'no-cache');
@@ -77,12 +81,16 @@ function onMsg(s, req, m) {
     else {
       const { p, err } = G.join(R.r, m.name, m.token, online(R));
       if (err) return send(s, { t: 'err', m: err });
-      s.role = 'player'; s.pid = p.id; send(s, { t: 'in', token: p.token });
+      s.role = 'player'; s.pid = p.id; send(s, { t: 'in', token: p.token, photo: R.photos.has(p.id) });
     }
     s.R = R; s.origine = origin(req); R.socks.add(s); R.dirty = true; return;
   }
   const R = s.R; if (!R) return;
   if (m.t === 'quitter' && s.pid) { G.leave(R.r, s.pid); const pid = s.pid; for (const x of [...R.socks]) if (x.pid === pid) { R.socks.delete(x); x.R = null; send(x, { t: 'bye' }); } R.dirty = true; return; }
+  if (m.t === 'photo' && s.pid) {
+    const p = R.r.players.find(p => p.id === s.pid), d = Buffer.from(String(m.d || ''), 'base64');
+    if (p && d.length > 100 && d.length < 6e4 && d[0] === 0xff && d[1] === 0xd8) { R.photos.set(p.id, d); p.ph = Date.now(); R.dirty = true; } return;
+  }
   if (m.t === 'a' && G.act(R.r, s.pid, m, online(R))) R.dirty = true;
 }
 setInterval(() => {

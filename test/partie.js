@@ -7,7 +7,7 @@ import { bot } from './bots.js';
 const PORT = +(process.env.PORT || 3999), URL = `http://localhost:${PORT}`, SPEED = process.env.SPEED || 25, N = +(process.env.N || 5);
 let srv; const start = () => { srv = spawn('node', ['server.js'], { env: { ...process.env, PORT, SPEED, SECRET: 'test' }, stdio: ['ignore', 'pipe', 'inherit'] }); return new Promise(r => srv.stdout.once('data', r)); };
 await start();
-const seen = new Set(), games = [], teams = []; let last = '', done, blob, code, sv, restarted = false, rejeu = null;
+const passe = {}, seen = new Set(), games = [], teams = []; let last = '', done, blob, code, sv, restarted = false, rejeu = null;
 const fini = new Promise(r => done = r);
 const tid = setTimeout(() => { console.error('BLOQUÉ à', last); process.exit(1); }, 100000);
 let sws; const open = () => { sws = new WebSocket(URL.replace('http', 'ws')); const w = sws;
@@ -25,12 +25,15 @@ async function screen(v, raw) {
   if (v.phase === 'salon' && v.on === N) sws.send(JSON.stringify({ t: 'a', a: 'lancer' }));
   if (v.phase === 'intro' && games.length === v.gi) { games.push(v.g); console.log('jeu', v.gi + 1, v.g); }
   if (v.phase === 'equipes' && !teams[v.gi]) teams[v.gi] = JSON.stringify(v.teams);
-  if (v.gi === 3 && v.qi === 4 && !restarted) { restarted = true; setTimeout(async () => { console.log('redémarrage du serveur à', sv.key); srv.kill('SIGKILL'); await start(); rejeu = sv.key; }, 300); }
+  if (v.gi === 2 && v.qi === 4 && !restarted) { restarted = true; setTimeout(async () => { console.log('redémarrage du serveur à', sv.key); srv.kill('SIGKILL'); await start(); rejeu = sv.key; }, 300); }
+  if (v.phase === 'designe' || v.phase === 'jeu') (passe[v.g] ??= new Set()).add(v.it.name);
   if (v.phase === 'fin') done(v);
 }
 const v = await fini; clearTimeout(tid);
-assert.deepEqual(games, ['qcm', 'compte', 'devine', 'quiz', 'devine', 'quiz', 'mime']);
-assert(rejeu, 'redémarrage non testé'); assert.equal(v.rank.length, N); assert(v.rank[0].pos === 1);
-assert(Object.keys(v.rank[0]).every(k => ['n', 'pos', 'me'].includes(k)));
+assert.deepEqual(games, ['qcm', 'compte', 'quiz', 'devine', 'quiz', 'mime']);
+assert(rejeu, 'redémarrage non testé'); assert.equal(teams.filter(Boolean).length, 2); assert.equal(v.rank.length, N); assert(v.rank[0].pos === 1);
+assert(Object.keys(v.rank[0]).every(k => ['n', 'pts', 'pos', 'me'].includes(k)));
+for (const g of ['devine', 'mime']) assert.equal(passe[g].size, N, 'tout le monde ne passe pas : ' + g);
+assert(v.rank[0].pts > 0);
 console.log('phases :', [...seen].join(' ')); console.log('équipes :', teams.filter(Boolean).join('\n  ')); console.log('classement :', v.rank.map(p => p.pos + '.' + p.n).join(' ')); console.log('OK');
 srv.kill(); process.exit(0);

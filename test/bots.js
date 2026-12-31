@@ -14,14 +14,14 @@ export function bot(url, code, name, { onView = () => {}, delay = 400, silent = 
   b.act = act;
   const R = Math.random;
   function play(v) {
-    const k = v.key + (v.check?.i ?? '') + (v.conf ? 'c' : '') + (v.myHints || 0); if (k === b.sent) return; b.sent = k;
+    const k = v.key + (v.check?.i ?? '') + (v.nmot ?? '') + (v.myHints || 0); if (k === b.sent) return; b.sent = k;
     const later = (a, o) => setTimeout(() => act(a, o), delay * (.5 + R()));
     if ('ready' in v && !v.ready) later('pret');
     if (v.phase === 'question' && v.mine === undefined && R() < .9) later('rep', { v: v.it.k === 'qcm' ? Math.floor(R() * 4) : v.it.k === 'compte' ? 5 + Math.floor(R() * 40) : ['Titanic', 'La Loire', 'une guitare', 'aucune idée'][Math.floor(R() * 4)] });
-    if (v.phase === 'validation' && v.check) later('valide', { i: v.check.i, ok: R() < .5 });
+    if (v.phase === 'validation' && v.check) later('valide', { i: v.check.i, ok: [0, .5, 1][Math.floor(R() * 3)] });
     if (v.phase === 'designe' && v.chosen) later(R() < .15 ? 'passer' : 'go');
-    if (v.phase === 'jeu' && !v.conf) { if (v.it.k === 'devine' && v.helper && v.myHints < 5 && R() < .7) later('indice'); else if (!v.chosen && v.me.team === v.it.team || v.helper) later('verdict', { k: R() < .7 ? 'trouve' : 'rate' }); }
-    if (v.phase === 'jeu' && v.conf?.can && !v.conf.mine && R() < .05) later('contester');
+    if (v.phase === 'jeu' && v.it.k === 'mime' && v.chosen) later('mot', { i: v.nmot, ok: R() < .6 });
+    if (v.phase === 'jeu' && v.helper && v.it.k === 'devine') { if (v.myHints < 5 && R() < .7) later('indice'); else later('verdict', { k: R() < .7 ? 'trouve' : 'rate' }); }
   }
   return b;
 }
