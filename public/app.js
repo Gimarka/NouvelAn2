@@ -1,4 +1,4 @@
-import REP from './repliques.js';
+import * as son from './son.js';
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const mem = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
@@ -10,18 +10,12 @@ const JEUX = { // [titre, règle]
   quiz: ['Quiz général', 'Après chaque question, chacun corrige la réponse d’un autre'],
   mime: ['Mime', 'Enchaîne les mots pendant 1 min 20. Trouvé ou passé, un autre arrive'],
 };
-// Réplique au hasard, stable tant que l'étape ne change pas
-const pioche = {}, dit = {}; // chaque réplique ne revient qu'une fois toute sa liste passée
-function rep(cat) {
-  const k = `${cat}|${V?.code}|${V?.key}`; if (dit[k]) return dit[k];
-  if (!pioche[cat]?.length) { const prec = pioche[cat]?.prec, l = [...REP[cat]]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.at(-1) === prec) l.reverse(); pioche[cat] = l; }
-  const x = pioche[cat].pop(); pioche[cat].prec = x; return dit[k] = esc(x);
-}
 const COUL = ['Rouge, rond', 'Violet, carré', 'Jaune, triangle', 'Vert, losange'];
 const titre = i => EPR[i.k] + (i.pour ? ` ${esc(i.pour)}` : '');
+const SOUS = { film: 'Retrouve le film à partir de sa description', image: 'L’image devient nette petit à petit', special: 'Tout le monde peut répondre' };
 const EPR = { culture: 'Culture générale', film: 'Film massacré', image: 'Images pixelisées', special: 'Spéciale' };
 const NIV = ['', 'Facile', 'Moyen', 'Difficile', 'Expert'], EQ = { R: 'Équipe rouge', V: 'Équipe violette' };
-const ERR = { introuvable: 'Cette partie n’existe pas. Vérifie le code.', prenom: 'Il faut un prénom, même faux.', pris: 'Ce prénom est déjà pris. Sois original.', plein: 'C’est complet.', fini: 'La partie est déjà finie. Bravo la ponctualité.' };
+const ERR = { introuvable: 'Cette partie n’existe pas. Vérifie le code.', prenom: 'Entre ton prénom.', pris: 'Ce prénom est déjà pris.', plein: 'C’est complet.', fini: 'La partie est déjà finie.' };
 const FORME = ['<circle cx="12" cy="12" r="9"/>', '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/>', '<path d="M12 3l10 18H2z"/>', '<path d="M12 2l10 10-10 10L2 12z"/>'].map(p => `<svg viewBox="0 0 24 24" fill="#fff8ea" stroke="#060920" stroke-width="2.5" stroke-linejoin="round">${p}</svg>`);
 const SKULL = c => `<svg class="skull ${c}" viewBox="0 0 200 220" stroke="#060920" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="#fff" d="M100 10C46 10 14 47 14 96c0 27 10 43 25 54 5 4 6 9 6 16v13c0 12 8 19 20 19h70c12 0 20-7 20-19v-13c0-7 1-12 6-16 15-11 25-27 25-54 0-49-32-86-86-86z"/><path fill="#d9dcf0" stroke="none" d="M164 52c18 34 14 70-7 90-6 6-8 12-8 22v14c0 10-6 15-15 15h-14c14-4 16-12 16-24 0-16 6-22 14-32 18-22 24-52 14-85z"/><path fill="#060920" d="M41 88c14-10 36-7 44 4 3 20-6 36-22 36S38 110 41 88zM159 84c-14-6-34-2-42 10 0 20 10 34 24 33 15-1 22-22 18-43z"/><circle cx="68" cy="106" r="7" fill="#ffe14d" stroke="none"/><circle cx="142" cy="104" r="7" fill="#ffe14d" stroke="none"/><path fill="none" d="M34 74q24-15 50 0M118 72q22-24 48-8"/><path fill="#060920" d="M101 124l-10 17h18z"/><path fill="#fff" d="M50 152c24 14 66 16 101-9 2 22-12 41-45 42-32 1-52-12-56-33z"/><path fill="none" stroke-width="6" d="M71 160l2 18M90 164l1 20M110 163l1 21M130 156l1 21"/><path fill="none" d="M151 143q7-6 11-2"/></svg>`;
 
@@ -52,10 +46,10 @@ function recv(m) {
   else if (m.t === 'bye') { mem.del(K('jeton')); mem.del(K('blob')); mem.del(K('photo')); location.href = '/'; }
   else if (m.t === 'err') {
     if (m.m === 'introuvable' && (V || mem.get(K('jeton'))) && (recv.n = (recv.n || 0) + 1) < 8) { $('#net').hidden = false; return void setTimeout(hello, 1500); } // le serveur redémarre
-    formErr = ERR[m.m] || 'Raté.'; joining = false; recv.n = 0;
+    formErr = ERR[m.m] || 'Erreur, réessaie.'; joining = false; recv.n = 0;
     if (m.m === 'introuvable') { mem.del(K('jeton')); mem.del(K('blob')); V = null; if (role === 'screen' || !code) { code = null; history.replaceState(0, '', '/'); } }
     paint();
-  } else if (m.t === 'v') { recv.n = 0; off = m.v.now - Date.now(); V = m.v; paint(); }
+  } else if (m.t === 'v') { recv.n = 0; off = m.v.now - Date.now(); if (role === 'screen') son.suivre(V, m.v, T); V = m.v; paint(); }
 }
 setInterval(() => { if (!ws || !(code || wanted)) return; if (ws.readyState === 1) tx({ t: 'p' }); if (Date.now() - lastMsg > 25000 && ws.readyState !== 0) connect(); }, 8000);
 let lockW; const wake = async () => { try { if (V && !lockW) { lockW = await navigator.wakeLock.request('screen'); lockW.onrelease = () => lockW = null; } } catch {} };
@@ -74,7 +68,7 @@ function morph(a, b) {
 let last = '';
 function paint() {
   let h = !code ? home() : !V ? (role === 'screen' ? attente() : prenom()) : role === 'screen' ? ecran(V) : tel(V);
-  h = h.replace(/(?<!\.)\.(\s*»)?(?=<\/(?:p|h1|h2|h3)>)/g, '$1'); // jamais de point final
+  h = h.replace(/(?<!\.)\.(\s*»)?(?=<\/(?:p|h1|h2|h3)>)/g, '$1').replace(/« /g, '«\u00a0').replace(/ ([»?!])/g, '\u00a0$1'); // ni point final, ni ponctuation orpheline
   if (h === last) return; last = h;
   const t = document.createElement('main'); t.id = 'app'; t.innerHTML = h; morph(app, t);
   wake(); frame();
@@ -98,7 +92,7 @@ function frame() { // chronos et pixelisation, calés sur l'horloge du serveur
 const imgs = {}; const img = u => { if (!imgs[u]) { imgs[u] = new Image(); imgs[u].src = u; } return imgs[u]; };
 function pixel(c, p) {
   const i = img(c.dataset.img); if (!i.complete || !i.naturalWidth) return;
-  const n = [5, 7, 9, 11, 14, 17, 21, 26, 32, 40][Math.min(9, Math.floor(p * 10))]; if (c.n === n) return; c.n = n;
+  const n = [5, 7, 9, 12, 15, 19, 24, 30, 38, 48][Math.min(9, Math.floor(p * 10))]; if (c.n === n) return; c.n = n;
   c.width = c.height = n; const x = c.getContext('2d'), r = Math.min(n / i.naturalWidth, n / i.naturalHeight), w = i.naturalWidth * r, h = i.naturalHeight * r;
   x.imageSmoothingQuality = 'high'; x.drawImage(i, (n - w) / 2, (n - h) / 2, w, h);
 }
@@ -109,15 +103,16 @@ const home = () => `<div class="home" data-k="home">${SKULL('a')}${SKULL('b')}<h
 <div class="card in">${btn('creer', 'Créer une partie')}<p class="doux">à ouvrir sur le grand écran</p>
 <form data-f="code"><input name="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Code de la partie" required><button class="btn m">Rejoindre</button></form>${err()}</div></div>`;
 const prenom = () => `<div class="tel" data-k="prenom"><div class="corps"><div class="gros">${esc(code)}</div><h2>Ton prénom ?</h2><form data-f="nom" style="display:grid;gap:14px"><input name="nom" maxlength="16" placeholder="Prénom" autocomplete="given-name" aria-label="Prénom" required><button class="btn">J'arrive</button></form>${err()}<a href="/" class="doux">Mauvaise partie ?</a></div></div>`;
-const attente = () => `<div class="ecran" data-k="att"><div class="scene"><h2>Réveil du serveur…</h2><p class="doux">Il fait la sieste quand personne ne joue</p></div></div>`;
+const attente = () => `<div class="ecran" data-k="att"><div class="scene"><h2>Réveil du serveur…</h2></div></div>`;
 
 /* ---------- Grand écran ---------- */
 function ecran(v) {
   const s = scene(v), J = JEUX[v.g];
   const top = v.gi >= 0 && v.phase !== 'fin' ? `<header><span class="etapes">${v.prog.map((_, i) => `<i class="${i < v.gi ? 'ok' : i === v.gi ? 'la' : ''}"></i>`).join('')}</span><span class="f">${J[0]}${v.qi >= 0 && !['validation', 'correction'].includes(v.phase) ? ` · ${v.qi + 1}/${v.n}` : ''}</span><span class="doux">Code ${v.code}</span></header>` : '';
-  return `<div class="ecran">${top}<section class="scene in" data-k="${v.phase === 'depart' ? 'salon' : v.key}">${s}</section>${pause(v)}${sauter(v)}</div>`;
+  return `<div class="ecran">${top}<section class="scene in" data-k="${v.phase === 'depart' ? 'salon' : v.key}">${s}</section>${pause(v)}${sauter(v)}<div class="son">${btn('son', SON[son.etat()], 'g s')}</div></div>`;
 }
-const pause = v => v.pause ? `<div class="alerte"><div class="card"><h2>Pause</h2><p>${v.pause === 'ecran' ? `Le grand écran a disparu. Rouvre <b class="jaune">${location.host}/ecran/${v.code}</b> dessus.` : 'Plus aucun téléphone connecté. Tout le monde est mort ?'}</p></div></div>` : '';
+const SON = { coupe: 'Son coupé', bloque: 'Activer le son', actif: 'Son activé' };
+const pause = v => v.pause ? `<div class="alerte"><div class="card"><h2>Pause</h2><p>${v.pause === 'ecran' ? `Le grand écran a disparu. Rouvre <b class="jaune">${location.host}/ecran/${v.code}</b> dessus.` : 'Plus aucun téléphone connecté'}</p></div></div>` : '';
 const sauter = v => v.test && v.gi >= 0 && v.phase !== 'fin' ? `<div class="saut">${btn('sauter', 'Sauter', 'v s')}</div>` : '';
 const testeur = v => btn('test', `Mode test : ${v.test ? 'activé' : 'désactivé'}`, `s ${v.test ? 'v' : 'g'}`);
 const NOTE = { 1: ['Bon', 'm'], .5: ['À moitié', 'j'], 0: ['Faux', 'c'] };
@@ -127,23 +122,23 @@ function scene(v) {
   const i = v.it, J = JEUX[v.g];
   switch (v.phase) {
     case 'salon': case 'depart': return `<div class="salon"><div class="card qr"><img src="/qr/${v.code}" alt="QR code pour rejoindre"><p>${esc(v.url.replace(/^https?:\/\//, ''))}</p><div class="code">${v.code}</div></div>
-      <div class="card gens"><h2>${v.players.length ? `${v.players.length} joueur${v.players.length > 1 ? 's' : ''}` : rep('seul')}</h2>${noms(v.players)}${v.phase === 'depart' ? `<div class="sec" data-live="1" data-end="${v.end}"></div>${btn('annuler', 'Annuler', 'c')}` : v.on >= (v.test ? 1 : 2) ? btn('lancer', 'Lancer la partie') : '<p class="doux">Il faut au moins deux joueurs connectés</p>'}${v.phase === 'salon' ? testeur(v) : ''}</div></div>`;
-    case 'intro': return `<span class="tag">Épreuve ${v.gi + 1} sur ${v.prog.length}</span><h1>${J[0]}</h1><p class="sous">${rep(v.g)}</p><p class="sous jaune">${J[1]}</p>${barre(v)}<p class="doux">${v.nready}/${v.on} prêts</p>`;
-    case 'equipes': return `<h2>Le hasard a tranché</h2><div class="eqs">${['R', 'V'].map(t => `<div class="card ${t}"><h2>${EQ[t]}</h2>${noms(v.teams[t])}</div>`).join('')}</div><p class="sous">${rep('equipes')}</p>${chrono(v)}`;
-    case 'epreuve': return `<h1>${titre(i)}</h1><p class="sous">${rep(i.k)}</p>`;
-    case 'avant': if (i.img) img(i.img); return `<span class="tag">${i.pour ? titre(i) : NIV[i.lvl] || `Manche ${v.qi + 1}`}</span><h1>${i.k === 'compte' ? `Combien ${de(i.nom)} ?` : i.k === 'image' ? 'Ouvre l’œil' : `Question ${v.qi + 1}`}</h1><p class="sous doux">${rep(i.k === 'compte' ? 'bref' : 'avant')}</p>`;
+      <div class="card gens"><h2>${v.players.length ? `${v.players.length} joueur${v.players.length > 1 ? 's' : ''}` : 'En attente de joueurs'}</h2>${noms(v.players)}${v.phase === 'depart' ? `<div class="sec" data-live="1" data-end="${v.end}"></div>${btn('annuler', 'Annuler', 'c')}` : v.on >= (v.test ? 1 : 2) ? btn('lancer', 'Lancer la partie') : '<p class="doux">Il faut au moins deux joueurs connectés</p>'}${v.phase === 'salon' ? testeur(v) : ''}</div></div>`;
+    case 'intro': return `<span class="tag">Épreuve ${v.gi + 1} sur ${v.prog.length}</span><h1>${J[0]}</h1><p class="sous">${J[1]}</p>${barre(v)}<p class="doux">${v.nready}/${v.on} prêts</p>`;
+    case 'equipes': return `<h2>Les équipes</h2><div class="eqs">${['R', 'V'].map(t => `<div class="card ${t}"><h2>${EQ[t]}</h2>${noms(v.teams[t])}</div>`).join('')}</div>${chrono(v)}`;
+    case 'epreuve': if (i.img) img(i.img); return `<h1>${titre(i)}</h1>${SOUS[i.k] ? `<p class="sous">${SOUS[i.k]}</p>` : ''}`;
+    case 'avant': if (i.img) img(i.img); return `${NIV[i.lvl] && i.k !== 'image' ? `<span class="tag">${NIV[i.lvl]}</span>` : ''}<h1>${i.k === 'compte' ? `Combien ${de(i.nom)} ?` : i.k === 'image' ? 'Image suivante' : `Question ${v.qi + 1}`}</h1>`;
     case 'montre': return `<div class="card plateau">${pose(i)}</div>${chrono(v)}`;
     case 'question':
       if (i.k === 'qcm') return `<h2>${esc(i.q)}</h2><div class="choix">${i.opts.map((o, n) => `<div class="o${n}">${FORME[n]}<span>${esc(o)}</span></div>`).join('')}</div>${barre(v, repondu(v))}`;
-      if (i.k === 'compte') return `<h1>Combien ${de(i.nom)} ?</h1><p class="sous">${rep('estime')}</p>${barre(v, repondu(v))}`;
+      if (i.k === 'compte') return `<h1>Combien ${de(i.nom)} ?</h1><p class="sous">Entre ton estimation sur ton téléphone</p>${barre(v, repondu(v))}`;
       if (i.k === 'image') return `<div class="card pix"><canvas data-live="1" data-img="${i.img}" data-at="${v.at}" data-end="${v.end}"></canvas></div>${barre(v, repondu(v))}`;
       return `<span class="tag">${i.k === 'film' ? 'Film massacré' : i.pour ? titre(i) : esc(i.theme)}</span><h2 style="max-width:22em">${i.k === 'film' ? `« ${esc(i.q)} »` : esc(i.q)}</h2>${barre(v, repondu(v))}`;
-    case 'designe': return `<span class="tag ${i.team}">${EQ[i.team]}</span><h1>${nom(i.name)}</h1><p class="sous">${i.k === 'devine' ? 'Devant l’écran, dos tourné. Tricher, c’est se retourner' : 'Les mots arrivent sur ton téléphone'}</p><p class="doux">${rep('passage')}</p>${barre(v)}`;
+    case 'designe': return `<span class="tag ${i.team}">${EQ[i.team]}</span><h1>${nom(i.name)}</h1><p class="sous">${i.k === 'devine' ? 'Place-toi devant l’écran, dos tourné' : 'Les mots arrivent sur ton téléphone'}</p>${barre(v)}`;
     case 'jeu': return `<span class="tag ${i.team}">${nom(i.name)} · ${EQ[i.team]}${i.lvl ? ` · ${NIV[i.lvl]}` : ''}</span>${i.k === 'devine' ? `<div class="motgeant" data-k="${v.nmot}">${esc(i.word)}</div>` : `<h1>${esc(i.name)} mime</h1>`}<div class="sec" style="font-size:calc(${i.k === 'devine' ? 9 : 14}*var(--u))" data-live="1" data-end="${v.end}"></div>${chrono(v)}<h2 class="menthe">${v.trouves} trouvé${v.trouves > 1 ? 's' : ''}</h2>`;
-    case 'resultat': { const n = v.trouves.length, mi = i.kind !== 'forfait'; return `<h1 class="${i.ok ? 'menthe' : 'corail'}">${mi ? `${n} mot${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}` : i.ok ? 'Trouvé !' : i.kind === 'forfait' ? 'Forfait' : 'Raté'}</h1>${mi && n ? noms(v.trouves) : ''}<p class="sous">${rep(i.ok ? 'trouve' : 'rate')}</p>`; }
-    case 'validation': return `<h1>Correction</h1><p class="sous">${rep('juge')}</p><h2 class="jaune">${v.done}/${v.total}</h2>${barre(v)}`;
+    case 'resultat': { const n = v.trouves.length, mi = i.kind !== 'forfait'; return `<h1 class="${i.ok ? 'menthe' : 'corail'}">${mi ? `${n} mot${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}` : i.ok ? 'Trouvé !' : i.kind === 'forfait' ? 'Forfait' : 'Raté'}</h1>${mi && n ? noms(v.trouves) : ''}`; }
+    case 'validation': return `<h1>Correction</h1><p class="sous">Sur ton téléphone, juge la réponse d’un autre</p><h2 class="jaune">${v.done}/${v.total}</h2>${barre(v)}`;
     case 'correction': return v.words ? `<h2>Bilan</h2><div class="liste">${v.words.map(w => `<div><span class="tag ${w.team}">${nom(w.n || '—')}</span><b>${esc(w.w || 'Aucun mot')}</b><span class="f ${w.ok ? 'menthe' : 'corail'}">${w.ok ? 'Trouvé' : 'Raté'}</span></div>`).join('')}</div>${chrono(v)}` : revue(v);
-    case 'fin': { const n = v.rank.length, long = n > 5; return `<h2>Classement final</h2><p class="sous doux">${rep('fin')}</p><div class="rang ${long ? 'deux' : ''}">${v.rank.map((p, k) => `<div class="p${p.pos}" style="animation-delay:${((n - 1 - k) * Math.min(.9, 9 / n)).toFixed(2)}s"><span>${p.pos}</span>${nom(p.n)}<em>${p.pts} pts</em></div>`).join('')}</div>${btn('rejouer', 'Remettre ça', 'm')}`; }
+    case 'fin': { const n = v.rank.length, long = n > 5; return `<h2>Classement final</h2><div class="rang ${long ? 'deux' : ''}">${v.rank.map((p, k) => `<div class="p${p.pos}" style="animation-delay:${((n - 1 - k) * Math.min(.9, 9 / n)).toFixed(2)}s"><span>${p.pos}</span>${nom(p.n)}<em>${p.pts} pts</em></div>`).join('')}</div>${btn('rejouer', 'Remettre ça', 'm')}`; }
   }
   return '';
 }
@@ -152,7 +147,7 @@ function revue(v) {
   const r = v.rev, tete = `<span class="tag">Réponse ${v.ri + 1}/${v.n}</span>`;
   const toutes = r.tous && `<ul class="noms avis">${r.tous.map(e => `<li class="${NOTE[e.ok][1]}">${nom(e.n)}<span>${esc(e.v)}</span><b>${NOTE[e.ok][0]}</b></li>`).join('')}</ul>`;
   if (r.k === 'compte') return `${tete}<h2>Il y avait <span class="jaune">${r.rep}</span> ${esc(r.nom)}</h2><div class="card plateau" style="height:52%">${pose(r)}</div><ul class="noms">${r.est.map(e => `<li class="${e.best ? 'moi' : ''}">${nom(e.n)} : ${e.v}</li>`).join('') || '<li>Aucune estimation</li>'}</ul>${chrono(v)}`;
-  return `${tete}${r.img ? `<div class="card pix" style="height:calc(${r.tous?.length > 6 ? 11 : 20}*var(--u))"><img src="${r.img}" alt=""></div>` : `<h3 style="max-width:26em">${esc(r.q)}</h3>`}<div class="motgeant" style="font-size:calc(6.5*var(--u))">${esc(r.rep)}</div>${r.tous?.length ? toutes : r.ok.length ? noms(r.ok) : `<p class="sous corail">${rep('personne')}</p>`}${chrono(v)}`;
+  return `${tete}${r.img ? `<div class="card pix" style="height:calc(${r.tous?.length > 6 ? 11 : 20}*var(--u))"><img src="${r.img}" alt=""></div>` : `<h3 style="max-width:26em">${esc(r.q)}</h3>`}<div class="motgeant" style="font-size:calc(6.5*var(--u))">${esc(r.rep)}</div>${r.tous?.length ? toutes : r.ok.length ? noms(r.ok) : `<p class="sous corail">Personne n’a trouvé</p>`}${chrono(v)}`;
 }
 
 /* ---------- Téléphone ---------- */
@@ -195,13 +190,15 @@ function corps(v) { // purement utilitaire : les répliques restent sur le grand
 /* ---------- Interactions ---------- */
 let sur;
 document.addEventListener('click', e => {
+  if (role === 'screen' && son.etat() === 'bloque' && !e.target.closest('[data-a=son]')) { son.activer(); setTimeout(paint, 60); } // premier clic : le navigateur autorise le son
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, o = JSON.parse(b.dataset.o || '{}');
   if (b.dataset.sur && sur !== b) { // double appui pour les actions qui font perdre un tour
     if (sur) sur.textContent = sur.txt; sur = b; b.txt = b.textContent; b.textContent = 'Sûr ? Appuie encore'; setTimeout(() => { if (sur === b) { b.textContent = b.txt; sur = null; } }, 2500); return;
   }
   sur = null; delete o.sur; navigator.vibrate?.(15);
-  if (a === 'creer') { formErr = ''; wanted = 'creer'; b.textContent = 'Réveil du serveur…'; b.disabled = true; return connect(); }
+  if (a === 'creer') { son.activer(); formErr = ''; wanted = 'creer'; b.textContent = 'Réveil du serveur…'; b.disabled = true; return connect(); }
+  if (a === 'son') { son.basculer(); return setTimeout(paint, 60); }
   if (a === 'selfie') return $('#selfie').click();
   if (a === 'quitter') return tx({ t: 'quitter' });
   act(a, o);

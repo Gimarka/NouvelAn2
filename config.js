@@ -4,7 +4,7 @@ export const PROGRAMME = process.env.PROG?.split(',') || ['qcm','compte','quiz',
 export const TOTAL = 2000; // maximum possible à chaque jeu (les deux quiz généraux comptent ensemble)
 export const POIDS = { 1: 1, 2: 1.5, 3: 2, 4: 3 }; // valeur relative des mots : facile, moyen, difficile, expert
 export const C = {
-  intro: 20, equipes: 10, avant: 3, epreuve: 7, resultat: 5, correction: 8, correctionQcm: 9, correctionQuiz: 16, minimum: 6, // minimum : durée d'affichage des réponses même si tout le monde est prêt
+  intro: 20, equipes: 10, avant: 3, epreuve: 7, resultat: 5, correctionQcm: 9, correctionQuiz: 16, minimum: 6, // minimum : durée d'affichage des réponses même si tout le monde est prêt
   bilan: 20,
   qcm: { questions: 16, duree: 20 },
   compte: { manches: 5, duree: 15 },

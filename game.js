@@ -15,7 +15,7 @@ const mini = r => r.test ? 1 : 2; // le mode test se joue seul
 const id = () => randomBytes(9).toString('base64url');
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const EQUIPE = { devine: 1, mime: 1 };
-const DIRECT = { quiz: 1, qcm: 1 }; // corrigés après chaque question
+const DIRECT = { quiz: 1, qcm: 1, compte: 1 }; // corrigés après chaque question
 const AUTRE = { R: 'V', V: 'R' };
 
 export const newRoom = code => ({ code, seq: 1, phase: 'salon', at: now(), end: null, players: [], gi: -1, qi: -1, items: [], used: {}, passes: {}, teams: {}, ready: [], awarded: {}, test: false });
@@ -133,7 +133,7 @@ function lock(r) { // les brouillons deviennent des réponses à la fin du temps
 function endGame(r) {
   award(r);
   if (DIRECT[jeu(r)]) return nextGame(r); // déjà corrigé question par question
-  r.ri = 0; go(r, 'correction', EQUIPE[jeu(r)] ? C.bilan : C.correction);
+  r.ri = 0; go(r, 'correction', C.bilan);
 }
 function juger(r, on) { // après chaque question du quiz : chacun juge la réponse d'un autre
   const it = r.items[r.qi], act = r.players.filter(p => on.has(p.id)), load = {};
@@ -143,8 +143,8 @@ function juger(r, on) { // après chaque question du quiz : chacun juge la répo
   go(r, 'validation', Math.min(C.validation.max, C.validation.base + C.validation.parReponse * Math.max(1, ...Object.values(load))));
 }
 function corriger(r) { // réponses non jugées à temps : comparaison automatique
-  const it = r.items[r.qi], q = it.k === 'qcm'; for (const a of Object.values(it.ans)) a.ok ??= (q ? a.v === it.good : match(a.v, it)) ? 1 : 0;
-  r.ri = r.qi; go(r, 'correction', q ? C.correctionQcm : C.correctionQuiz);
+  const it = r.items[r.qi], q = it.k === 'qcm'; for (const a of Object.values(it.ans)) a.ok ??= (q ? a.v === it.good : it.k === 'compte' ? a.v === it.n : match(a.v, it)) ? 1 : 0;
+  r.ri = r.qi; go(r, 'correction', jeu(r) === 'quiz' ? C.correctionQuiz : C.correctionQcm);
 }
 function assign(c, act, load, seul) { // jamais sa propre réponse, charge équilibrée
   const o = shuffle(act.filter(p => p.id !== c.pid || (seul && act.length === 1))).sort((a, b) => (load[a.id] || 0) - (load[b.id] || 0))[0];
@@ -177,14 +177,14 @@ function advance(r, on) { // fin de phase (temps écoulé ou tout le monde prêt
     case 'depart': return r.players.filter(p => on.has(p.id)).length >= mini(r) ? nextGame(r) : go(r, 'salon');
     case 'intro': return EQUIPE[jeu(r)] ? makeTeams(r) : next(r, on);
     case 'equipes': case 'resultat': return next(r, on);
-    case 'epreuve': return go(r, 'avant', C.avant);
+    case 'epreuve': return go(r, 'question', r.items[r.qi].dur); // un seul écran de titre
     case 'avant': { const it = r.items[r.qi]; return it.k === 'compte' ? go(r, 'montre', it.sec) : go(r, 'question', it.dur); }
     case 'montre': return go(r, 'question', r.items[r.qi].dur);
-    case 'question': lock(r); return jeu(r) === 'quiz' ? juger(r, on) : jeu(r) === 'qcm' ? corriger(r) : next(r, on);
+    case 'question': lock(r); return jeu(r) === 'quiz' ? juger(r, on) : corriger(r);
     case 'designe': return skip(r, on);
     case 'jeu': return finish(r);
     case 'validation': return corriger(r);
-    case 'correction': if (DIRECT[jeu(r)]) return next(r, on); if (!EQUIPE[jeu(r)] && r.ri < r.items.length - 1) { r.ri++; return go(r, 'correction', C.correction); } return nextGame(r);
+    case 'correction': return DIRECT[jeu(r)] ? next(r, on) : nextGame(r);
   }
 }
 function finish(r) { const it = r.items[r.qi]; it.ok = it.done.some(d => d.ok); it.kind = 'temps'; go(r, 'resultat', C.resultat); }
@@ -266,7 +266,7 @@ export const phaseKey = r => `${r.gi}.${r.qi}.${r.phase}.${r.ri ?? ''}.${r.items
 function reveal(r, it) { // uniquement appelé en phase de correction
   const name = pid => P(r, pid)?.name, A = Object.entries(it.ans || {}).filter(([pid]) => name(pid));
   const o = { k: it.k, q: it.q, pour: it.pour, rep: it.rep, ok: A.filter(([, a]) => a.ok).map(([pid]) => name(pid)) };
-  if (DIRECT[jeu(r)]) o.tous = r.players.map(p => [p, it.ans[p.id]]).map(([p, a]) => ({ n: p.name, v: a ? (it.k === 'qcm' ? it.opts[a.v] : a.v) : '—', ok: a?.ok ?? 0 })).sort((a, b) => b.ok - a.ok);
+  if (DIRECT[jeu(r)] && it.k !== 'compte') o.tous = r.players.map(p => [p, it.ans[p.id]]).map(([p, a]) => ({ n: p.name, v: a ? (it.k === 'qcm' ? it.opts[a.v] : a.v) : '—', ok: a?.ok ?? 0 })).sort((a, b) => b.ok - a.ok);
   if (it.k === 'compte') { const near = Math.min(...A.map(([, a]) => Math.abs(a.v - it.n))); Object.assign(o, { rep: String(it.n), nom: it.nom, pos: it.pos, est: A.map(([pid, a]) => ({ n: name(pid), v: a.v, best: Math.abs(a.v - it.n) === near })).sort((a, b) => Math.abs(a.v - it.n) - Math.abs(b.v - it.n)) }); }
   return o;
 }

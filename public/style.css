@@ -117,3 +117,4 @@ input::placeholder{color:#7a7c95}
 .choisi{width:9rem;height:9rem;margin:auto;border:4px solid var(--noir);border-radius:28px;box-shadow:0 8px 0 var(--noir);display:grid;place-items:center}.choisi svg{width:5rem;height:5rem}
 .gros.corail{color:var(--corail)}.gros.menthe{color:var(--menthe)}.avis{font-size:.92em;gap:.4em}
 .scene>*:not(.plateau){flex-shrink:0}.scene:has(.avis){gap:calc(1.3*var(--u))}
+.son{position:fixed;left:14px;bottom:14px;z-index:10;opacity:.75}.ecran .son .btn{font-size:calc(1.6*var(--u))}

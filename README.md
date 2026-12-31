@@ -7,4 +7,4 @@
 - **Changer le contenu** : fichiers de `content/` (images dans `content/images/`)
 - **Changer durées et barèmes** : `config.js`
 
-Images : Fluent Emoji (Microsoft, licence MIT). Polices : Lilita One et Nunito (licence OFL).
+Photos : Wikimedia Commons (auteurs et licences dans `content/credits-images.md`). Objets : Fluent Emoji (Microsoft, MIT). Polices : Lilita One et Nunito (OFL).

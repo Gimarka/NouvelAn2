@@ -1,0 +1,32 @@
+# Photos (Wikimedia Commons, recadrées)
+
+- toaster.jpg : Consumer Reports, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Consumer_Reports_-_Hamilton_Beach_Digital_toaster.tiff
+- ananas.jpg : Suniltg at Malayalam Wikipedia, CC BY 3.0, https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg
+- brosse.jpg : Jonas Bergsten, Public domain, https://commons.wikimedia.org/wiki/File:Toothbrush_20050716_004.jpg
+- canard.jpg : gaetanlee, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Rubber_duckies_So_many_ducks.jpg
+- cactus.jpg : WClarke, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Carnegiea_gigantea_in_Saguaro_National_Park_near_Tucson,_Arizona_during_November_(58).jpg
+- chaise.jpg : Dominik Matus, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Moravsk%C3%A1_galerie_02_-_Thonet-Mundus_k%C5%99eslo.jpg
+- tirebouchon.jpg : Alvesgaspar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Corkscrews_December_2014-1.jpg
+- velo.jpg : 齐健 from Peking, People's Republic of China, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg
+- obama.jpg : Official White House Photo by Pete Souza, Public domain, https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg
+- trump.jpg : Daniel Torok, Public domain, https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg
+- einstein.jpg : Oren Jack Turner, Public domain, https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg
+- monalisa.jpg : Leonardo da Vinci, Public domain, https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg
+- beyonce.jpg : Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Beyonc%C3%A9_-_Tottenham_Hotspur_Stadium_-_1st_June_2023_(10_of_118)_(52946364598)_(best_crop).jpg
+- macron.jpg : Nebojša Tejić, Public domain, https://commons.wikimedia.org/wiki/File:Emmanuel_Macron_2025_(cropped).jpg
+- jackson.jpg : Matthew Rolston; Distributed by Epic Records, Public domain, https://commons.wikimedia.org/wiki/File:Michael_Jackson_1983_(3x4_cropped)_(contrast).jpg
+- queen.jpg : Donald McKague, Public domain, https://commons.wikimedia.org/wiki/File:Queen_Elizabeth_II_official_portrait_for_1959_tour_(retouched)_(cropped)_(3-to-4_aspect_ratio).jpg
+- dicaprio.jpg : Raph_PH, CC BY 4.0, https://commons.wikimedia.org/wiki/File:LeoPTABFI191125-28_(cropped).jpg
+- gaga.jpg : Carlos M. Vazquez II, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Lady_Gaga_at_Joe_Biden%27s_inauguration_(cropped_5).jpg
+- snoop.jpg : Diego Serrano, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Snoop_Dogg,_WrestleMania_XL_(cropped)_(cropped).jpg
+- marilyn.jpg : Bert Parry, Public domain, https://commons.wikimedia.org/wiki/File:Monroecirca1953.jpg
+- hitler.jpg : Heinrich Hoffmann, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Hitler_portrait_crop_(cropped)(2).jpg
+- staline.jpg : Franklin D. Roosevelt Library Public Domain Photographs, Public domain, https://commons.wikimedia.org/wiki/File:StalinCropped1943.jpg
+- kim.jpg : Владимир Смирнов / ТАСС, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Kim_Jong-un_and_Vladimir_Putin_(2023-09-13)_12_(cropped_2).jpg
+- vibro.jpg : Eva K., GFDL 1.2, https://commons.wikimedia.org/wiki/File:Vibratoren_bunt_DSCF7424.jpg
+- cercueil.jpg : Nabokov, CC BY 3.0, https://commons.wikimedia.org/wiki/File:CoffinShopWarsaw.jpg
+- capote.jpg : User Flegmus on pl.wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Kondom.jpg
+- corbillard.jpg : U.S. Navy Lt. Cdr. Jame Campbel, Public domain, https://commons.wikimedia.org/wiki/File:Reagan_hearse.jpg
+- chaiseelec.jpg : Please provide photo credit to: Florida Department of Corrections/Doug Smith., Public domain, https://commons.wikimedia.org/wiki/File:Florida_electric-chair.jpg
+- urne.jpg : Sailko, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Urna_cineraria_in_alabastro_da_abbazia_delle_tre_fontane_(via_laurentina),_0-50_dc_ca..JPG
+- poupee.jpg : Photograph own work, mannequin created by www.dsdoll.com, with permission granted from dsd, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Sandy_sex_doll_or_poseable_mannequin.jpeg
