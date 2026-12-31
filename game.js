@@ -26,11 +26,11 @@ const jeu = r => PROGRAMME[r.gi];
 
 /* ---------- Joueurs ---------- */
 export function join(r, name, token, on) {
-  if (token) { const p = r.players.find(p => p.token === token); if (p) { p.off = 0; return { p }; } }
+  if (token) { const p = r.players.find(p => p.token === token); if (p) { p.off = 0; p.rate = false; return { p }; } }
   name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 16);
   if (!name) return { err: 'prenom' };
   const same = r.players.find(p => p.name.toLowerCase() === name.toLowerCase());
-  if (same) { if (on.has(same.id)) return { err: 'pris' }; same.off = 0; same.token = id(); return { p: same }; }
+  if (same) { if (on.has(same.id)) return { err: 'pris' }; same.off = 0; same.rate = false; same.token = id(); return { p: same }; }
   if (r.phase === 'fin') return { err: 'fini' };
   if (r.players.length >= 30) return { err: 'plein' };
   const p = { id: id(), token: id(), name, score: 0, off: 0 };
@@ -40,7 +40,7 @@ export function join(r, name, token, on) {
 }
 export function leave(r, pid) {
   if (r.phase === 'salon' || r.phase === 'depart') r.players = r.players.filter(p => p.id !== pid);
-  else { const p = P(r, pid); if (p) p.off = now() - 6e5; }
+  else { const p = P(r, pid); if (p) p.off ||= now(); }
 }
 
 /* ---------- Tirage du contenu ---------- */
@@ -100,12 +100,12 @@ function nextGame(r) {
   r.items = build(r, jeu(r)); go(r, 'intro', EQUIPE[jeu(r)] ? C.introEquipe : C.intro);
 }
 function makeTeams(r) {
-  const t = now(), act = shuffle(r.players.filter(p => !p.off || t - p.off < 3e5)); // absents < 5 min inclus
+  const act = shuffle([...r.players]); // tout le monde, même téléphone en veille
   const first = Math.random() < .5 ? 'R' : 'V'; r.teams = {};
   act.forEach((p, i) => r.teams[p.id] = i % 2 ? AUTRE[first] : first);
   const n = Math.max(1, Math.ceil(act.length / 2)); // chacun passe ; l'équipe la plus petite rejoue
   const start = Math.random() < .5 ? 'R' : 'V';
-  r.items = Array.from({ length: n * 2 }, (_, i) => ({ k: jeu(r), team: i % 2 ? AUTRE[start] : start, excl: [], done: [], ok: null }));
+  r.items = Array.from({ length: n * 2 }, (_, i) => ({ k: jeu(r), team: act.length < 2 ? first : i % 2 ? AUTRE[start] : start, excl: [], done: [], ok: null }));
   go(r, 'equipes', C.equipes);
 }
 function next(r, on) {
@@ -118,13 +118,16 @@ function next(r, on) {
 }
 function designate(r, on) {
   const it = r.items[r.qi], g = jeu(r), n = r.passes[g] ??= {};
-  const libre = r.players.filter(p => on.has(p.id) && !it.excl.includes(p.id)), equipe = libre.filter(p => r.teams[p.id] === it.team);
-  const c = shuffle(equipe.length || !r.test ? equipe : libre).sort((a, b) => (n[a.id] || 0) - (n[b.id] || 0));
-  if (!c.length) { it.ok = false; it.pid = null; it.kind = 'forfait'; return go(r, 'resultat', C.resultat); }
+  const equipe = r.players.filter(p => r.teams[p.id] === it.team), la = equipe.some(p => on.has(p.id));
+  // un téléphone en veille garde son tour ; s'il n'a pas répondu à l'appel une première fois, il passe après les autres tant qu'il dort
+  const rang = p => (n[p.id] || 0) + (!on.has(p.id) && (p.rate || it.excl.length) ? 1000 : 0);
+  const c = shuffle(equipe.filter(p => !it.excl.includes(p.id))).sort((a, b) => rang(a) - rang(b));
+  if (!c.length || (!la && it.excl.length > 1)) { // plus personne dans l'équipe
+    it.ok = false; it.pid = null; it.kind = 'forfait'; return go(r, 'resultat', C.resultat); }
   it.pid = c[0].id; n[it.pid] = (n[it.pid] || 0) + 1; it.word = null;
   go(r, 'designe', C.pret);
 }
-const skip = (r, on) => { const it = r.items[r.qi]; it.excl.push(it.pid); designate(r, on); };
+const skip = (r, on) => { const it = r.items[r.qi], p = P(r, it.pid); if (p && !on.has(p.id)) p.rate = true; it.excl.push(it.pid); designate(r, on); };
 function lock(r) { // les brouillons deviennent des réponses à la fin du temps
   const it = r.items[r.qi];
   for (const [pid, d] of Object.entries(it.dr)) if (!it.ans[pid] && String(d.v).trim()) it.ans[pid] = d;
@@ -174,7 +177,7 @@ function award(r) { // calcule les points UNE seule fois par jeu
 }
 function advance(r, on) { // fin de phase (temps écoulé ou tout le monde prêt)
   switch (r.phase) {
-    case 'depart': return r.players.filter(p => on.has(p.id)).length >= mini(r) ? nextGame(r) : go(r, 'salon');
+    case 'depart': return r.players.length >= mini(r) ? nextGame(r) : go(r, 'salon');
     case 'intro': return EQUIPE[jeu(r)] ? makeTeams(r) : next(r, on);
     case 'equipes': case 'resultat': return next(r, on);
     case 'epreuve': return go(r, 'question', r.items[r.qi].dur); // un seul écran de titre
@@ -193,6 +196,7 @@ function commencer(r, it) {
   r.passes[it.k][it.pid] += .5; // a vraiment joué : passe après ceux qui ont sauté leur tour
   it.done = []; it.grace = false; tirer(r, it); it.motAt = 0; go(r, 'jeu', C.equipe.duree);
 }
+const attendus = (r, on) => r.players.filter(p => on.has(p.id) || now() - p.off < S(120)).map(p => p.id); // une veille courte ne coupe pas le temps de réponse
 const VOTE = { intro: 1, equipes: 1, correction: 1 };
 
 /* ---------- Horloge : renvoie true si l'état a changé ---------- */
@@ -210,8 +214,7 @@ export function tick(r, on, screen) {
     for (const c of todo) { const b = P(r, c.by); if (!on.has(c.by) && (!b || t - b.off > S(15))) { const old = c.by; assign(c, act, load, r.test); if (c.by !== old) ch = true; } }
     if (todo.every(c => c.by == null)) { corriger(r); return true; }
   }
-  if (r.phase === 'designe') { const p = P(r, r.items[r.qi].pid); if (!on.has(p.id) && t - p.off > S(20)) { skip(r, on); return true; } }
-  if (r.phase === 'question') { const a = r.items[r.qi].ans; if ([...on].every(p => a[p])) { advance(r, on); return true; } }
+  if (r.phase === 'question') { const a = r.items[r.qi].ans; if (attendus(r, on).every(p => a[p])) { advance(r, on); return true; } }
   if (VOTE[r.phase] && (r.phase !== 'correction' || !DIRECT[jeu(r)] || t - r.at > S(C.minimum)) && [...on].every(p => r.ready.includes(p))) { advance(r, on); return true; }
   if (r.end && t >= r.end) { advance(r, on); return true; }
   return ch;
@@ -226,7 +229,7 @@ export function act(r, who, m, on) { // who = id joueur ou null (grand écran)
     case 'lancer': if (r.phase === 'salon' && on.size >= mini(r)) { go(r, 'depart', 5); return true; } return false;
     case 'annuler': if (r.phase === 'depart') { go(r, 'salon'); return true; } return false;
     case 'rejouer': if (r.phase !== 'fin') return false;
-      Object.assign(r, { gi: -1, qi: -1, items: [], awarded: {}, passes: {}, teams: {} }); r.players = r.players.filter(p => on.has(p.id)); r.players.forEach(p => p.score = 0); go(r, 'salon'); return true;
+      Object.assign(r, { gi: -1, qi: -1, items: [], awarded: {}, passes: {}, teams: {} }); r.players = r.players.filter(p => on.has(p.id) || t - p.off < 18e5); r.players.forEach(p => p.score = 0); go(r, 'salon'); return true;
     case 'test': if (r.phase !== 'salon') return false; r.test = !r.test; return true;
     case 'sauter': // mode test : fin immédiate de l'étape en cours
       if (!r.test || r.phase === 'salon' || r.phase === 'fin') return false;
@@ -256,7 +259,7 @@ export function act(r, who, m, on) { // who = id joueur ou null (grand écran)
   }
   return false;
 }
-function helpers(r) { // coéquipiers ; à défaut (équipe d'une personne), tous les autres aident
+function helpers(r) { // coéquipiers ; seulement à 2 ou 3 joueurs (équipe d'une personne), tous les autres aident
   const it = r.items[r.qi], mates = r.players.filter(p => p.id !== it.pid && r.teams[p.id] === it.team).map(p => p.id);
   return mates.length ? mates : r.players.filter(p => p.id !== it.pid).map(p => p.id);
 }
@@ -282,7 +285,7 @@ export function view(r, who, on) {
     if (screen && it.file) { v.it.img = `/m/${r.code}/${r.gi}-${r.qi}`; v.it.net = C.quiz.imageNette / C.quiz.dureeImage; }
     if (screen && ph === 'montre') Object.assign(v.it, { pos: it.pos });
     if (ph === 'question') {
-      if (screen) { v.it.q = it.q; v.it.opts = it.opts; } v.nans = [...on].filter(p => it.ans[p]).length;
+      if (screen) { v.it.q = it.q; v.it.opts = it.opts; } const l = attendus(r, on); v.on = l.length; v.nans = l.filter(p => it.ans[p]).length;
       if (me && it.ans[who]) v.mine = it.ans[who].v;
     }
   }

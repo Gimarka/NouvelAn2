@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/partie.js"
+    "test": "node test/partie.js",
+    "veille": "node test/veille.js"
   },
   "engines": {
     "node": ">=20"
