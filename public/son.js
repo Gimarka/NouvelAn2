@@ -22,7 +22,7 @@ function souffle(t, dur, vol, freq, { q = 1, vers = 0, dest = musique, att = .00
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f).connect(g).connect(dest); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
 }
 
-/* ---------- Musiques : une fonction par croche ---------- */
+/* ---------- Musiques : une fonction par pas ---------- */
 const PISTES = {
   ascenseur: { // bossa d'ascenseur, 16 mesures
     croche: 60 / 124 / 2,
@@ -38,16 +38,21 @@ const PISTES = {
       if (tour && q >= 32 && q < 48 && q % 2 === 0) note(acc[(q / 2) % 4] + 12, t, .5, .05, { harm: .3 });
     },
   },
-  quiz: { // nappe calme et arpège feutré
-    croche: 60 / 92 / 2,
+  quiz: { // disco-funk de plateau télé, en doubles croches, 16 mesures
+    croche: 60 / 120 / 4,
     jouer(p, t) {
-      const A = [[45, [57, 60, 64, 71]], [41, [57, 60, 64, 67]], [48, [55, 59, 64, 67]], [43, [55, 59, 62, 69]]];
-      const q = p % 64, m = Math.floor(q / 16), b = q % 16, [basse, acc] = A[m], tour = Math.floor(p / 64) % 2;
-      if (b === 0) { note(basse - 12, t, 3.6, .17, { type: 'triangle', coupure: 380, att: .05 }); acc.forEach(n => note(n, t, 4.8, .022, { type: 'triangle', coupure: 900, att: .9 })); }
-      if (b === 10) note(basse - 12, t, 1.1, .11, { type: 'triangle', coupure: 380 });
-      const arp = [0, 2, 1, 3, 2, 1, 3, 2]; if (b % 8 !== 7) note(acc[arp[b % 8]] + 12, t, .5, b % 4 ? .032 : .045, { harm: .15 });
-      if (b % 4 === 2) souffle(t, .035, .022, 5200, { q: 2 });
-      if (tour && [0, 6, 10].includes(b)) note([[76, 79, 76], [72, 76, 72], [71, 74, 71], [74, 76, 74]][m][[0, 6, 10].indexOf(b)], t, 1.4, .035, { harm: .1, att: .04 });
+      const A = [[45, [60, 64, 67, 69]], [41, [60, 64, 65, 69]], [50, [60, 62, 65, 69]], [40, [59, 62, 64, 68]]];
+      const mes = Math.floor(p / 16) % 16, b = p % 16, [basse, acc] = A[mes % 4], casse = mes % 8 === 7, partie = Math.floor(mes / 4); // 0 et 2 : groove, 1 et 3 : thème
+      if (b % 4 === 0 && !(casse && b === 12)) { note(52, t, .2, .42, { glisse: -26, att: .002 }); souffle(t, .015, .08, 3000); }
+      if (b === 4 || b === 12 || (casse && b > 12)) { souffle(t, .14, casse && b > 12 ? .13 : .2, 1700, { q: .7 }); note(57, t, .08, .08, { type: 'triangle', glisse: -7 }); }
+      souffle(t, b % 4 === 2 ? .1 : .03, b % 4 === 2 ? .085 : b % 2 ? .022 : .035, 9000, { q: .7 });
+      const B = [0, , 12, , 0, , 12, 0, , 0, 12, , 7, , 10, 12][b]; // basse à l'octave
+      if (B !== undefined) note(basse - 12 + B, t, .17, .2, { type: 'sawtooth', coupure: 650, att: .004 });
+      if ((partie % 2 ? [3, 6, 11] : [3, 6, 10, 13]).includes(b)) acc.forEach(n => note(n, t, .15, .034, { type: 'sawtooth', coupure: 2600, att: .003 }));
+      const T1 = [{ 0: 76, 3: 76, 6: 79, 8: 81, 12: 79, 14: 76 }, { 0: 77, 3: 77, 6: 76, 8: 72, 12: 74, 14: 76 }, { 0: 77, 3: 77, 6: 81, 8: 84, 12: 81, 14: 77 }, { 0: 76, 3: 80, 6: 83, 8: 88, 11: 86, 14: 83 }];
+      const T2 = [{ 0: 81, 2: 84, 4: 81, 7: 79, 10: 76, 12: 79 }, { 0: 81, 2: 84, 4: 81, 7: 77, 10: 76, 12: 77 }, { 0: 74, 2: 77, 4: 81, 7: 84, 10: 81, 12: 77 }, { 0: 76, 2: 80, 4: 83, 6: 86, 8: 88, 10: 86, 12: 83, 14: 80 }];
+      const n = partie % 2 && (partie === 1 ? T1 : T2)[mes % 4][b]; if (n) { note(n, t, .24, .07, { type: 'square', coupure: 3000, att: .004 }); note(n - 12, t, .24, .045, { type: 'triangle', att: .004 }); }
+      if (mes === 0 && b === 0 && p) souffle(t, 1.2, .1, 7000, { q: .5 });
     },
   },
 };
@@ -56,7 +61,7 @@ export function remplir(jusqua) { // planifie les croches à venir
 }
 export function lancer(nom, volume = 1) {
   if (!ctx) return; const t = ctx.currentTime;
-  if (nom !== piste) { const vieux = musique; vieux.gain.cancelScheduledValues(t); vieux.gain.setTargetAtTime(0, t, .25); setTimeout(() => vieux.disconnect(), 6000); musique = ctx.createGain(); musique.gain.value = 0; musique.connect(sortie); piste = nom; pas = 0; prochain = t + .15; niveau = 0; }
+  if (nom !== piste) { const vieux = musique; vieux.gain.cancelScheduledValues(t); vieux.gain.setTargetAtTime(0, t, .1); setTimeout(() => vieux.disconnect(), 6000); musique = ctx.createGain(); musique.gain.value = 0; musique.connect(sortie); piste = nom; pas = 0; prochain = t + .15; niveau = 0; }
   if (niveau !== volume) musique.gain.setTargetAtTime(niveau = volume, t, .4);
 }
 
@@ -94,7 +99,8 @@ function ambiance() {
   if (!vue || etat() !== 'actif') return;
   if (vue.phase === 'salon' || vue.phase === 'depart') lancer('ascenseur');
   else if (vue.phase === 'fin') { if (piste === 'quiz') lancer(null); if (!retour) retour = setTimeout(() => { if (vue.phase === 'fin') lancer('ascenseur', .7); }, 6000); }
-  else lancer('quiz', vue.pause ? .3 : vue.phase === 'jeu' ? .35 : 1);
+  else if (vue.phase === 'jeu') lancer(null); // seul le tic-tac pendant le chrono
+  else lancer('quiz', vue.pause ? .3 : .7);
 }
 if (typeof document !== 'undefined') setInterval(() => {
   if (!vue || etat() !== 'actif') return;
