@@ -3,6 +3,6 @@ export default [
 ["ballon.png","ballons"],
 ["petit-con.png","petits cons"],
 ["abruti.png","abrutis"],
-["dinde.png","ronfleurs"],
-["oie.png","fatigués"],
+["ronfleur.png","ronfleurs"],
+["fatigue.png","fatigués"],
 ];
