@@ -16,5 +16,5 @@ export const C = {
 };
 // Compte : [quantité min, max, secondes d'affichage, disposition]
 export const MANCHES = [
-  [6,9,3,'libre'],[9,12,3.5,'paquets'],[12,15,3.5,'libre'],[14,18,4,'paquets'],[17,20,4,'libre'],
+  [6,9,6,'libre'],[9,12,6.5,'paquets'],[12,15,6.5,'libre'],[14,18,7,'paquets'],[17,20,7,'libre'],
 ];

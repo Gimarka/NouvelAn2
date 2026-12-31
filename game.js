@@ -62,14 +62,14 @@ function word(r, g, lvl) { // jamais deux fois le même mot dans une partie, tou
   vus.push(w); return w;
 }
 const hasard = () => 1 + Math.floor(Math.random() * 4);
-function layout(n, kind) { // plateau 100 x 56,25 : objets de taille, angle et position aléatoires, sans chevauchement
-  const W = 100, H = 56.25, rnd = (a, b) => a + Math.random() * (b - a), base = Math.min(15, Math.sqrt(W * H * .5 / n));
+function layout(n, kind) { // plateau 100 x 56,25 : objets de taille, angle et position aléatoires, sans chevauchement ; le premier est toujours très gros
+  const W = 100, H = 56.25, rnd = (a, b) => a + Math.random() * (b - a), gros = rnd(34, 41), base = Math.min(15, Math.sqrt((W * H - gros * gros * 1.25) * .5 / (n - 1)));
   const foyers = [[rnd(20, 45), rnd(14, 42)], [rnd(55, 80), rnd(14, 42)]];
   for (let k = 1; ; k *= .93) {
-    const out = [], sizes = Array.from({ length: n }, () => base * k * rnd(.5, 1.3)).sort((a, b) => b - a);
+    const out = [], sizes = [gros, ...Array.from({ length: n - 1 }, () => base * k * rnd(.55, 1.3)).sort((a, b) => b - a)];
     for (const s of sizes) for (let t = 0, m = s * .62; t < 200; t++) {
       let x = rnd(m, W - m), y = rnd(m, H - m);
-      if (kind === 'paquets') { const f = foyers[out.length % 2], q = t / 200; x = Math.min(W - m, Math.max(m, f[0] + rnd(-12, 12) * (1 + 3 * q))); y = Math.min(H - m, Math.max(m, f[1] + rnd(-12, 12) * (1 + 3 * q))); }
+      if (kind === 'paquets' && out.length) { const f = foyers[out.length % 2], q = t / 200; x = Math.min(W - m, Math.max(m, f[0] + rnd(-12, 12) * (1 + 3 * q))); y = Math.min(H - m, Math.max(m, f[1] + rnd(-12, 12) * (1 + 3 * q))); }
       if (out.every(o => Math.hypot(o[0] - x, o[1] - y) > (o[2] + s) * .56)) { out.push([x, y, s, Math.floor(rnd(0, 360))]); break; }
     }
     if (out.length === n) return { pos: out.map(([x, y, s, a]) => [x, y / H * 100, s, a].map(v => Math.round(v * 100) / 100)) };
