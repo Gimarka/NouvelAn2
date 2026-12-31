@@ -5,6 +5,7 @@ import qcm from './content/qcm.js';
 import culture from './content/culture.js';
 import films from './content/films.js';
 import images from './content/images.js';
+import speciales from './content/speciales.js';
 import objets from './content/objets.js';
 import * as mots from './content/mots.js';
 
@@ -78,11 +79,17 @@ const mk = x => ({ ans: {}, dr: {}, ...x });
 function build(r, g) {
   if (g === 'qcm') return draw(r, g, qcm, C.qcm.questions).map(([lvl, q, ...o]) => { const c = shuffle([0, 1, 2, 3]); return mk({ k: 'qcm', lvl, q, opts: c.map(i => o[i]), good: c.indexOf(0), rep: o[0], dur: C.qcm.duree }); });
   if (g === 'compte') { const ob = shuffle(objets); return MANCHES.slice(0, C.compte.manches).map(([a, b, sec, kind], i) => { const n = a + Math.floor(Math.random() * (b - a + 1)), o = ob[i % ob.length]; return mk({ k: 'compte', n, nom: o[1], file: 'objets/' + o[0], sec, ...layout(n, kind), dur: C.compte.duree }); }); }
-  if (g === 'quiz') return [
-    ...draw(r, 'culture', culture, C.quiz.culture).map(([lvl, theme, q, rep, ...alt]) => mk({ k: 'culture', lvl, theme, q, rep, alt, dur: C.quiz.dureeCulture })),
-    ...draw(r, 'film', films, C.quiz.film).map(([lvl, q, rep, ...alt]) => mk({ k: 'film', lvl, q, rep, alt, dur: C.quiz.dureeFilm })),
-    ...draw(r, 'image', images, C.quiz.image).map(([lvl, f, rep, ...alt]) => mk({ k: 'image', lvl, q: "Qu'est-ce que c'est ?", file: 'images/' + f, rep, alt, dur: C.quiz.dureeImage })),
-  ];
+  if (g === 'quiz') {
+    const manche = PROGRAMME.slice(0, r.gi).filter(x => x === g).length, tot = PROGRAMME.filter(x => x === g).length;
+    if (!manche || !r.ordre) r.ordre = shuffle(Object.keys(speciales)); // chaque prénom une fois par partie
+    const par = Math.ceil(r.ordre.length / tot), sp = r.ordre.slice(manche * par, (manche + 1) * par).map(pour => { const [q, rep, ...alt] = draw(r, 'sp' + pour, speciales[pour], 1, () => 1)[0]; return mk({ k: 'special', pour, q, rep, alt, dur: C.quiz.dureeCulture }); });
+    const blocs = [
+      draw(r, 'culture', culture, C.quiz.culture).map(([lvl, theme, q, rep, ...alt]) => mk({ k: 'culture', lvl, theme, q, rep, alt, dur: C.quiz.dureeCulture })),
+      draw(r, 'film', films, C.quiz.film).map(([lvl, q, rep, ...alt]) => mk({ k: 'film', lvl, q, rep, alt, dur: C.quiz.dureeFilm })),
+      draw(r, 'image', images, C.quiz.image).map(([lvl, f, rep, ...alt]) => mk({ k: 'image', lvl, q: "Qu'est-ce que c'est ?", file: 'images/' + f, rep, alt, dur: C.quiz.dureeImage })),
+    ];
+    return blocs.flatMap((b, i) => [...b, ...(i < blocs.length - 1 ? sp.slice(i, i + 1) : sp.slice(i))]); // une spéciale après chaque bloc
+  }
   return []; // jeux d'équipe : construits après le tirage des équipes
 }
 
@@ -98,8 +105,7 @@ function makeTeams(r) {
   act.forEach((p, i) => r.teams[p.id] = i % 2 ? AUTRE[first] : first);
   const n = Math.max(1, Math.ceil(act.length / 2)); // chacun passe ; l'équipe la plus petite rejoue
   const start = Math.random() < .5 ? 'R' : 'V';
-  const niv = Array.from({ length: n }, (_, i) => i < C.faciles ? 1 : hasard()); // mêmes niveaux pour les deux équipes
-  r.items = Array.from({ length: n * 2 }, (_, i) => ({ k: jeu(r), team: i % 2 ? AUTRE[start] : start, lvl: niv[i >> 1], excl: [], hints: {}, done: [], ok: null }));
+  r.items = Array.from({ length: n * 2 }, (_, i) => ({ k: jeu(r), team: i % 2 ? AUTRE[start] : start, excl: [], done: [], ok: null }));
   go(r, 'equipes', C.equipes);
 }
 function next(r, on) {
@@ -107,15 +113,15 @@ function next(r, on) {
   if (r.qi >= r.items.length) return endGame(r, on);
   const it = r.items[r.qi];
   if (EQUIPE[jeu(r)]) return designate(r, on);
-  if (jeu(r) === 'quiz' && it.k !== r.items[r.qi - 1]?.k) return go(r, 'epreuve', C.epreuve);
+  if (jeu(r) === 'quiz' && (it.k === 'special' || it.k !== r.items[r.qi - 1]?.k)) return go(r, 'epreuve', C.epreuve);
   go(r, 'avant', C.avant);
 }
 function designate(r, on) {
   const it = r.items[r.qi], g = jeu(r), n = r.passes[g] ??= {};
   const libre = r.players.filter(p => on.has(p.id) && !it.excl.includes(p.id)), equipe = libre.filter(p => r.teams[p.id] === it.team);
   const c = shuffle(equipe.length || !r.test ? equipe : libre).sort((a, b) => (n[a.id] || 0) - (n[b.id] || 0));
-  if (!c.length) { it.ok = false; it.pid = null; it.kind = 'forfait'; it.word ??= g === 'devine' ? word(r, g, it.lvl) : null; return go(r, 'resultat', C.resultat); }
-  it.pid = c[0].id; n[it.pid] = (n[it.pid] || 0) + 1; it.hints = {}; it.word = null;
+  if (!c.length) { it.ok = false; it.pid = null; it.kind = 'forfait'; return go(r, 'resultat', C.resultat); }
+  it.pid = c[0].id; n[it.pid] = (n[it.pid] || 0) + 1; it.word = null;
   go(r, 'designe', C.pret);
 }
 const skip = (r, on) => { const it = r.items[r.qi]; it.excl.push(it.pid); designate(r, on); };
@@ -151,13 +157,13 @@ export const match = (v, it) => { const a = norm(v); return !!a && [it.rep, ...(
 function award(r) { // calcule les points UNE seule fois par jeu
   if (r.awarded[r.gi]) return; r.awarded[r.gi] = true;
   const moitie = PROGRAMME.filter(g => g === jeu(r)).length, max = TOTAL / moitie; // un jeu joué deux fois partage son total
-  const poids = t => r.items.filter(i => i.team === t).reduce((s, i) => s + POIDS[i.lvl], 0), passages = t => r.items.filter(i => i.team === t).length;
-  const plein = Array.from({ length: C.mime.motsPourMax }, (_, i) => i < C.faciles ? POIDS[1] : (POIDS[1] + POIDS[2] + POIDS[3] + POIDS[4]) / 4).reduce((a, b) => a + b);
+  const passages = t => r.items.filter(i => i.team === t).length;
+  const plein = Array.from({ length: C.equipe.motsPourMax }, (_, i) => i < C.faciles ? POIDS[1] : (POIDS[1] + POIDS[2] + POIDS[3] + POIDS[4]) / 4).reduce((a, b) => a + b);
   const add = (pid, n) => { const p = P(r, pid); if (p) p.score += n; };
   const part = max / r.items.length; // valeur maximale d'une question
   for (const it of r.items) {
     if (EQUIPE[it.k]) {
-      const pts = it.k === 'mime' ? max / passages(it.team) * Math.min(1, it.done.reduce((s, d) => s + (d.ok ? POIDS[d.lvl] : 0), 0) / plein) : it.ok ? max * POIDS[it.lvl] / poids(it.team) : 0;
+      const pts = max / passages(it.team) * Math.min(1, it.done.reduce((s, d) => s + (d.ok ? POIDS[d.lvl] : 0), 0) / plein);
       if (pts) for (const [pid, t] of Object.entries(r.teams)) if (t === it.team) add(pid, pts);
     } else for (const [pid, a] of Object.entries(it.ans)) {
       if (it.k === 'compte') { const e = Math.abs(a.v - it.n) / it.n; a.ok = e === 0 ? 1 : 0; add(pid, part * (a.ok || Math.max(0, .6 * (1 - e / .4)))); continue; }
@@ -176,21 +182,16 @@ function advance(r, on) { // fin de phase (temps écoulé ou tout le monde prêt
     case 'montre': return go(r, 'question', r.items[r.qi].dur);
     case 'question': lock(r); return jeu(r) === 'quiz' ? juger(r, on) : jeu(r) === 'qcm' ? corriger(r) : next(r, on);
     case 'designe': return skip(r, on);
-    case 'jeu': return finish(r, 'temps');
+    case 'jeu': return finish(r);
     case 'validation': return corriger(r);
     case 'correction': if (DIRECT[jeu(r)]) return next(r, on); if (!EQUIPE[jeu(r)] && r.ri < r.items.length - 1) { r.ri++; return go(r, 'correction', C.correction); } return nextGame(r);
   }
 }
-function finish(r, kind) {
-  const it = r.items[r.qi];
-  if (it.k === 'mime') { it.ok = it.done.some(d => d.ok); it.kind = 'temps'; } else { it.ok = kind === 'trouve'; it.kind = kind; }
-  go(r, 'resultat', C.resultat);
-}
-const motMime = (r, it) => { it.wl = it.done.length < C.faciles ? 1 : hasard(); it.word = word(r, 'mime', it.wl); };
+function finish(r) { const it = r.items[r.qi]; it.ok = it.done.some(d => d.ok); it.kind = 'temps'; go(r, 'resultat', C.resultat); }
+function tirer(r, it) { it.wl = it.done.length < C.faciles ? 1 : hasard(); it.word = word(r, it.k, it.wl); it.motAt = now(); }
 function commencer(r, it) {
   r.passes[it.k][it.pid] += .5; // a vraiment joué : passe après ceux qui ont sauté leur tour
-  if (it.k === 'mime') { it.done = []; motMime(r, it); } else it.word = word(r, it.k, it.lvl);
-  go(r, 'jeu', it.k === 'mime' ? C.mime.duree : 0);
+  it.done = []; tirer(r, it); it.motAt = 0; go(r, 'jeu', C.equipe.duree);
 }
 const VOTE = { intro: 1, equipes: 1, correction: 1 };
 
@@ -246,13 +247,12 @@ export function act(r, who, m, on) { // who = id joueur ou null (grand écran)
     }
     case 'valide': { const c = r.phase === 'validation' && r.checks[m.i]; if (!c || c.by !== who || c.ok != null || ![0, .5, 1].includes(m.ok)) return false;
       c.ok = m.ok; it.ans[c.pid].ok = m.ok; if (r.checks.every(c => c.ok != null || c.by == null)) corriger(r); return true; }
-    case 'go': if (r.phase !== 'designe' || it.pid !== who) return false; commencer(r, it); return true;
+    case 'go': if (r.phase !== 'designe' || !(it.pid === who || (it.k === 'devine' && helpers(r).includes(who)))) return false; commencer(r, it); return true;
     case 'passer': if (r.phase !== 'designe' || it.pid !== who) return false; skip(r, on); return true;
-    case 'mot': if (r.phase !== 'jeu' || it.k !== 'mime' || it.pid !== who || m.i !== it.done.length || typeof m.ok !== 'boolean') return false; // m.i : anti double appui
-      it.done.push({ w: it.word, lvl: it.wl, ok: m.ok }); motMime(r, it); return true;
-    case 'indice': if (r.phase !== 'jeu' || it.k !== 'devine' || !helpers(r, on).includes(who) || (it.hints[who] || 0) >= C.devine.indices) return false; it.hints[who] = (it.hints[who] || 0) + 1; return true;
-    case 'verdict': if (r.phase !== 'jeu' || it.k !== 'devine' || !['trouve', 'rate'].includes(m.k) || !(helpers(r).includes(who) || (it.pid === who && m.k === 'rate'))) return false;
-      finish(r, m.k); return true;
+    case 'mot': // au mime c'est le mimeur qui valide ; à « Devine le mot », n'importe quel coéquipier
+      if (r.phase !== 'jeu' || !(it.k === 'mime' ? it.pid === who : helpers(r).includes(who)) || m.i !== it.done.length || typeof m.ok !== 'boolean') return false;
+      if (t - it.motAt < S(.7)) return false; // deux appuis presque simultanés ne comptent qu'une fois
+      it.done.push({ w: it.word, lvl: it.wl, ok: m.ok }); tirer(r, it); return true;
   }
   return false;
 }
@@ -265,7 +265,7 @@ export const phaseKey = r => `${r.gi}.${r.qi}.${r.phase}.${r.ri ?? ''}.${r.items
 /* ---------- Vues : n'exposent que ce que chaque appareil a le droit de voir ---------- */
 function reveal(r, it) { // uniquement appelé en phase de correction
   const name = pid => P(r, pid)?.name, A = Object.entries(it.ans || {}).filter(([pid]) => name(pid));
-  const o = { k: it.k, q: it.q, rep: it.rep, ok: A.filter(([, a]) => a.ok).map(([pid]) => name(pid)) };
+  const o = { k: it.k, q: it.q, pour: it.pour, rep: it.rep, ok: A.filter(([, a]) => a.ok).map(([pid]) => name(pid)) };
   if (DIRECT[jeu(r)]) o.tous = r.players.map(p => [p, it.ans[p.id]]).map(([p, a]) => ({ n: p.name, v: a ? (it.k === 'qcm' ? it.opts[a.v] : a.v) : '—', ok: a?.ok ?? 0 })).sort((a, b) => b.ok - a.ok);
   if (it.k === 'compte') { const near = Math.min(...A.map(([, a]) => Math.abs(a.v - it.n))); Object.assign(o, { rep: String(it.n), nom: it.nom, pos: it.pos, est: A.map(([pid, a]) => ({ n: name(pid), v: a.v, best: Math.abs(a.v - it.n) === near })).sort((a, b) => Math.abs(a.v - it.n) - Math.abs(b.v - it.n)) }); }
   return o;
@@ -278,7 +278,7 @@ export function view(r, who, on) {
   if (VOTE[ph]) { v.nready = r.ready.length; v.ready = r.ready.includes(who); }
   if (ph === 'equipes') v.teams = Object.fromEntries(['R', 'V'].map(t => [t, r.players.filter(p => r.teams[p.id] === t).map(p => p.name)]));
   if (['epreuve', 'avant', 'montre', 'question'].includes(ph)) {
-    v.it = { k: it.k, lvl: it.lvl, theme: it.theme, nom: it.nom };
+    v.it = { k: it.k, lvl: it.lvl, theme: it.theme, pour: it.pour, nom: it.nom };
     if (screen && it.file) v.it.img = `/m/${r.code}/${r.gi}-${r.qi}`;
     if (screen && ph === 'montre') Object.assign(v.it, { pos: it.pos });
     if (ph === 'question') {
@@ -287,15 +287,12 @@ export function view(r, who, on) {
     }
   }
   if (ph === 'designe' || ph === 'jeu' || ph === 'resultat') {
-    v.it = { k: it.k, lvl: it.lvl, team: it.team, name: nm(it.pid), kind: it.kind, ok: ph === 'resultat' ? it.ok : undefined };
+    v.it = { k: it.k, team: it.team, name: nm(it.pid), kind: it.kind, ok: ph === 'resultat' ? it.ok : undefined };
     if (ph === 'jeu') {
-      const h = helpers(r);
-      if (it.k === 'devine' ? screen : who === it.pid) v.it.word = it.word;
-      if (it.k === 'mime') { v.nmot = it.done.length; v.trouves = it.done.filter(d => d.ok).length; if (it.pid === who) v.it.lvl = it.wl; }
-      v.hints = h.map(p => ({ n: nm(p), c: it.hints[p] || 0 })); v.max = C.devine.indices;
-      if (me) { v.helper = h.includes(who); v.myHints = it.hints[who] || 0; }
+      if (it.k === 'devine' ? screen : who === it.pid) { v.it.word = it.word; v.it.lvl = it.wl; }
+      v.nmot = it.done.length; v.trouves = it.done.filter(d => d.ok).length; if (me) v.helper = helpers(r).includes(who);
     }
-    if (ph === 'resultat') { v.it.word = it.k === 'devine' ? it.word : undefined; v.trouves = it.done.filter(d => d.ok).map(d => d.w); }
+    if (ph === 'resultat') { v.trouves = it.done.filter(d => d.ok).map(d => d.w); }
     if (me) v.chosen = it.pid === who;
   }
   if (ph === 'validation') {
@@ -304,7 +301,7 @@ export function view(r, who, on) {
       if (mine.length) { const [c, i] = mine[0], q = r.items[c.q]; v.check = { i, rep: q.rep, name: nm(c.pid), v: q.ans[c.pid].v }; } }
   }
   if (ph === 'correction') {
-    if (EQUIPE[g]) v.words = r.items.map(i => ({ w: i.k === 'mime' ? i.done.filter(d => d.ok).map(d => d.w).join(', ') : i.word, team: i.team, ok: i.ok, n: nm(i.pid) }));
+    if (EQUIPE[g]) v.words = r.items.map(i => ({ w: i.done.filter(d => d.ok).map(d => d.w).join(', '), team: i.team, ok: i.ok, n: nm(i.pid) }));
     else { v.ri = r.ri; const q = r.items[r.ri]; v.rev = reveal(r, q); if (screen && q.file) v.rev.img = `/m/${r.code}/${r.gi}-${r.ri}`;
       if (me) { const a = q.ans[who]; v.mineRev = a ? { v: q.k === 'compte' ? a.v : undefined, ok: a.ok } : null; if (!screen) delete v.rev; } }
   }

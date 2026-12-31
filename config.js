@@ -8,11 +8,10 @@ export const C = {
   bilan: 20,
   qcm: { questions: 16, duree: 20 },
   compte: { manches: 5, duree: 15 },
-  quiz: { culture: 4, film: 3, image: 3, dureeCulture: 35, dureeFilm: 45, dureeImage: 27 },
-  devine: { indices: 5 },
+  quiz: { culture: 3, film: 3, image: 3, dureeCulture: 35, dureeFilm: 45, dureeImage: 27 },
+  equipe: { duree: 80, motsPourMax: 6 }, // devine le mot et mime
   faciles: 3, // premiers mots toujours faciles, ensuite difficulté au hasard
   pret: 45,
-  mime: { duree: 80, motsPourMax: 6 },
   validation: { base: 12, parReponse: 12, max: 60 },
 };
 // Compte : [quantité min, max, secondes d'affichage, disposition]

@@ -16,4 +16,12 @@ export default [
 [3,"Des gens font une sieste dans une sieste dans une sieste pour une histoire d'héritage.","Inception"],
 [4,"Un homme sans mémoire a beaucoup de tatouages et de très mauvaises notes de frais.","Memento"],
 [4,"Un batteur saigne sur son instrument pour obtenir un hochement de tête d'un prof tyrannique.","Whiplash"],
+[1,"Un rat sans diplôme prend le contrôle d'une cuisine parisienne. Aucun signalement à l'hygiène","Ratatouille"],
+[1,"Un ogre kidnappe une femme pour régler un litige foncier","Shrek"],
+[1,"Un homme sans expérience est embauché chez un riche et lui emprunte sa Maserati","Intouchables"],
+[2,"Une serveuse s'immisce dans la vie privée de tout Montmartre plutôt que de parler à un garçon","Le Fabuleux Destin d'Amélie Poulain","Amélie Poulain","Amélie"],
+[2,"Un père fait une pause de trois heures et rate vingt-trois ans de la vie de sa fille","Interstellar"],
+[2,"Un agent secret très sûr de lui se fâche avec tout un pays à cause d'un muezzin","OSS 117","OSS 117 : Le Caire, nid d'espions"],
+[3,"Un couple au bord de la rupture part se ressourcer en Suède. Lui finit dans un ours","Midsommar"],
+[3,"Deux artistes fauchés dansent sur une colline au lieu de communiquer","La La Land"],
 ];
