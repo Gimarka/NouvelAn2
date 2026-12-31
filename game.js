@@ -53,12 +53,14 @@ function draw(r, key, list, n, lvl = x => x[0]) { // n éléments jamais vus, di
   used.push(...out);
   return out.map(i => list[i]).sort((a, b) => lvl(a) - lvl(b));
 }
-function word(r, g, lvl) {
-  const list = mots[g][lvl], used = r.used[g + lvl] ??= [];
-  if (used.length >= list.length) used.length = 0;
-  const free = list.map((_, i) => i).filter(i => !used.includes(i)), i = free[Math.floor(Math.random() * free.length)];
-  used.push(i); return list[i];
+function word(r, g, lvl) { // jamais deux fois le même mot dans une partie, tous jeux et équipes confondus
+  const vus = r.used.mots ??= [], libres = l => mots[g][l].filter(w => !vus.includes(w));
+  let l = [lvl, ...[1, 2, 3, 4].sort((a, b) => Math.abs(a - lvl) - Math.abs(b - lvl))].find(l => libres(l).length);
+  if (!l) { r.used.mots = vus.filter(w => !Object.values(mots[g]).flat().includes(w)); return word(r, g, lvl); } // tout a été joué : on recommence
+  const c = libres(l), w = c[Math.floor(Math.random() * c.length)];
+  vus.push(w); return w;
 }
+const hasard = () => 1 + Math.floor(Math.random() * 4);
 function layout(n, kind) { // plateau 100 x 56,25 : objets de taille, angle et position aléatoires, sans chevauchement
   const W = 100, H = 56.25, rnd = (a, b) => a + Math.random() * (b - a), base = Math.min(15, Math.sqrt(W * H * .5 / n));
   const foyers = [[rnd(20, 45), rnd(14, 42)], [rnd(55, 80), rnd(14, 42)]];
@@ -96,7 +98,8 @@ function makeTeams(r) {
   act.forEach((p, i) => r.teams[p.id] = i % 2 ? AUTRE[first] : first);
   const n = Math.max(1, Math.ceil(act.length / 2)); // chacun passe ; l'équipe la plus petite rejoue
   const start = Math.random() < .5 ? 'R' : 'V';
-  r.items = Array.from({ length: n * 2 }, (_, i) => ({ k: jeu(r), team: i % 2 ? AUTRE[start] : start, lvl: 1 + Math.floor((i >> 1) * 4 / n), excl: [], hints: {}, done: [], ok: null }));
+  const niv = Array.from({ length: n }, (_, i) => i < C.faciles ? 1 : hasard()); // mêmes niveaux pour les deux équipes
+  r.items = Array.from({ length: n * 2 }, (_, i) => ({ k: jeu(r), team: i % 2 ? AUTRE[start] : start, lvl: niv[i >> 1], excl: [], hints: {}, done: [], ok: null }));
   go(r, 'equipes', C.equipes);
 }
 function next(r, on) {
@@ -149,7 +152,7 @@ function award(r) { // calcule les points UNE seule fois par jeu
   if (r.awarded[r.gi]) return; r.awarded[r.gi] = true;
   const moitie = PROGRAMME.filter(g => g === jeu(r)).length, max = TOTAL / moitie; // un jeu joué deux fois partage son total
   const poids = t => r.items.filter(i => i.team === t).reduce((s, i) => s + POIDS[i.lvl], 0), passages = t => r.items.filter(i => i.team === t).length;
-  const plein = Array.from({ length: C.mime.motsPourMax }, (_, i) => POIDS[Math.min(4, 1 + Math.floor(i / C.mime.motsParNiveau))]).reduce((a, b) => a + b);
+  const plein = Array.from({ length: C.mime.motsPourMax }, (_, i) => i < C.faciles ? POIDS[1] : (POIDS[1] + POIDS[2] + POIDS[3] + POIDS[4]) / 4).reduce((a, b) => a + b);
   const add = (pid, n) => { const p = P(r, pid); if (p) p.score += n; };
   const part = max / r.items.length; // valeur maximale d'une question
   for (const it of r.items) {
@@ -183,7 +186,7 @@ function finish(r, kind) {
   if (it.k === 'mime') { it.ok = it.done.some(d => d.ok); it.kind = 'temps'; } else { it.ok = kind === 'trouve'; it.kind = kind; }
   go(r, 'resultat', C.resultat);
 }
-const motMime = (r, it) => { it.wl = Math.min(4, 1 + Math.floor(it.done.filter(d => d.ok).length / C.mime.motsParNiveau)); it.word = word(r, 'mime', it.wl); };
+const motMime = (r, it) => { it.wl = it.done.length < C.faciles ? 1 : hasard(); it.word = word(r, 'mime', it.wl); };
 function commencer(r, it) {
   r.passes[it.k][it.pid] += .5; // a vraiment joué : passe après ceux qui ont sauté leur tour
   if (it.k === 'mime') { it.done = []; motMime(r, it); } else it.word = word(r, it.k, it.lvl);

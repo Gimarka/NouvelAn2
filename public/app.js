@@ -10,14 +10,15 @@ const JEUX = { // [titre, règle]
   quiz: ['Quiz général', 'Après chaque question, chacun corrige la réponse d’un autre'],
   mime: ['Mime', 'Enchaîne les mots pendant 1 min 20. Trouvé ou passé, un autre arrive'],
 };
-// Réplique au hasard, stable tant que l'étape ne change pas et sans répétition proche
-const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+// Réplique au hasard, stable tant que l'étape ne change pas
+const pioche = {}, dit = {}; // chaque réplique ne revient qu'une fois toute sa liste passée
 function rep(cat) {
-  const l = REP[cat], g = cat + V?.code + (V?.me?.id || ''), o = l.map((x, i) => [hash(g + i + x) % 9973, x]).sort((a, b) => a[0] - b[0]);
-  return esc(o[(Math.max(0, V?.gi) * 11 + Math.max(0, V?.qi) + (V?.phase === 'correction' && V.g === 'compte' ? V.ri || 0 : 0)) % l.length][1]);
+  const k = `${cat}|${V?.code}|${V?.key}`; if (dit[k]) return dit[k];
+  if (!pioche[cat]?.length) { const prec = pioche[cat]?.prec, l = [...REP[cat]]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (l.at(-1) === prec) l.reverse(); pioche[cat] = l; }
+  const x = pioche[cat].pop(); pioche[cat].prec = x; return dit[k] = esc(x);
 }
 const COUL = ['Rouge, rond', 'Violet, carré', 'Jaune, triangle', 'Vert, losange'];
-const EPR = { culture: ['Culture générale', 'Ce que l’école a tenté de t’apprendre.'], film: ['Film massacré', 'Retrouve le film derrière ce résumé honteux.'], image: ['Images pixelisées', "L'image devient nette petit à petit. Comme tes souvenirs, mais à l'envers."] };
+const EPR = { culture: 'Culture générale', film: 'Film massacré', image: 'Images pixelisées' };
 const NIV = ['', 'Facile', 'Moyen', 'Difficile', 'Expert'], EQ = { R: 'Équipe rouge', V: 'Équipe violette' };
 const ERR = { introuvable: 'Cette partie n’existe pas. Vérifie le code.', prenom: 'Il faut un prénom, même faux.', pris: 'Ce prénom est déjà pris. Sois original.', plein: 'C’est complet.', fini: 'La partie est déjà finie. Bravo la ponctualité.' };
 const FORME = ['<circle cx="12" cy="12" r="9"/>', '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/>', '<path d="M12 3l10 18H2z"/>', '<path d="M12 2l10 10-10 10L2 12z"/>'].map(p => `<svg viewBox="0 0 24 24" fill="#fff8ea" stroke="#060920" stroke-width="2.5" stroke-linejoin="round">${p}</svg>`);
@@ -128,7 +129,7 @@ function scene(v) {
       <div class="card gens"><h2>${v.players.length ? `${v.players.length} joueur${v.players.length > 1 ? 's' : ''}` : rep('seul')}</h2>${noms(v.players)}${v.phase === 'depart' ? `<div class="sec" data-live="1" data-end="${v.end}"></div>${btn('annuler', 'Annuler', 'c')}` : v.on >= (v.test ? 1 : 2) ? btn('lancer', 'Lancer la partie') : '<p class="doux">Il faut au moins deux joueurs connectés</p>'}${v.phase === 'salon' ? testeur(v) : ''}</div></div>`;
     case 'intro': return `<span class="tag">Épreuve ${v.gi + 1} sur ${v.prog.length}</span><h1>${J[0]}</h1><p class="sous">${rep(v.g)}</p><p class="sous jaune">${J[1]}</p>${barre(v)}<p class="doux">${v.nready}/${v.on} prêts</p>`;
     case 'equipes': return `<h2>Le hasard a tranché</h2><div class="eqs">${['R', 'V'].map(t => `<div class="card ${t}"><h2>${EQ[t]}</h2>${noms(v.teams[t])}</div>`).join('')}</div>${chrono(v)}`;
-    case 'epreuve': return `<h1>${EPR[i.k][0]}</h1><p class="sous">${EPR[i.k][1]}</p>`;
+    case 'epreuve': return `<h1>${EPR[i.k]}</h1><p class="sous">${rep(i.k)}</p>`;
     case 'avant': if (i.img) img(i.img); return `<span class="tag">${NIV[i.lvl] || `Manche ${v.qi + 1}`}</span><h1>${i.k === 'compte' ? `Combien ${de(i.nom)} ?` : i.k === 'image' ? 'Ouvre l’œil' : `Question ${v.qi + 1}`}</h1>${i.k === 'compte' ? `<p class="sous doux">${rep('bref')}</p>` : ''}`;
     case 'montre': return `<div class="card plateau">${pose(i)}</div>${chrono(v)}`;
     case 'question':
@@ -167,7 +168,7 @@ function corps(v) {
     case 'depart': return `<h2>Ça part dans</h2><div class="gros" data-live="1" data-end="${v.end}"></div>${btn('annuler', 'Attendez !', 'c')}`;
     case 'intro': return `<h2>${J[0]}</h2><p>${rep(v.g)}</p><p class="jaune">${J[1]}</p>${pret(v)}`;
     case 'equipes': return `<h2>${v.me.team ? EQ[v.me.team] : 'Spectateur'}</h2>${noms(v.teams[v.me.team] || [])}${pret(v)}`;
-    case 'epreuve': return regarde(EPR[i.k][0], EPR[i.k][1]);
+    case 'epreuve': return regarde(EPR[i.k], rep(i.k));
     case 'avant': return regarde('Lève les yeux', rep('leve'));
     case 'montre': return regarde('Compte !', rep('compter'));
     case 'question': {

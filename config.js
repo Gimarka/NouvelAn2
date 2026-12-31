@@ -10,8 +10,9 @@ export const C = {
   compte: { manches: 5, duree: 15 },
   quiz: { culture: 4, film: 3, image: 3, dureeCulture: 35, dureeFilm: 45, dureeImage: 27 },
   devine: { indices: 5 },
+  faciles: 3, // premiers mots toujours faciles, ensuite difficulté au hasard
   pret: 45,
-  mime: { duree: 80, motsParNiveau: 2, motsPourMax: 6 },
+  mime: { duree: 80, motsPourMax: 6 },
   validation: { base: 12, parReponse: 12, max: 60 },
 };
 // Compte : [quantité min, max, secondes d'affichage, disposition]

@@ -7,7 +7,7 @@ import { bot } from './bots.js';
 const PORT = +(process.env.PORT || 3999), URL = `http://localhost:${PORT}`, SPEED = process.env.SPEED || 25, N = +(process.env.N || 5);
 let srv; const start = () => { srv = spawn('node', ['server.js'], { env: { ...process.env, PORT, SPEED, SECRET: 'test' }, stdio: ['ignore', 'pipe', 'inherit'] }); return new Promise(r => srv.stdout.once('data', r)); };
 await start();
-const passe = {}, seen = new Set(), games = [], teams = []; let last = '', done, blob, code, sv, restarted = false, rejeu = null;
+const bilans = {}, motsVus = new Set(), passe = {}, seen = new Set(), games = [], teams = []; let last = '', done, blob, code, sv, restarted = false, rejeu = null;
 const fini = new Promise(r => done = r);
 const tid = setTimeout(() => { console.error('BLOQUÉ à', last); process.exit(1); }, 100000);
 let sws; const open = () => { sws = new WebSocket(URL.replace('http', 'ws')); const w = sws;
@@ -27,6 +27,7 @@ async function screen(v, raw) {
   if (v.phase === 'equipes' && !teams[v.gi]) teams[v.gi] = JSON.stringify(v.teams);
   if (v.gi === 2 && v.qi === 4 && !restarted) { restarted = true; setTimeout(async () => { console.log('redémarrage du serveur à', sv.key); srv.kill('SIGKILL'); await start(); rejeu = sv.key; }, 300); }
   if (v.phase === 'designe' || v.phase === 'jeu') (passe[v.g] ??= new Set()).add(v.it.name);
+  if (v.words && !bilans[v.gi]) { bilans[v.gi] = 1; for (const w of v.words.flatMap(w => (w.w || '').split(', ')).filter(Boolean)) { assert(!motsVus.has(w), 'mot répété : ' + w); assert(!w.includes(' ')); motsVus.add(w); } }
   if (v.phase === 'fin') done(v);
 }
 const v = await fini; clearTimeout(tid);
