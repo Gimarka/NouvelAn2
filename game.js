@@ -97,7 +97,7 @@ function build(r, g) {
 function nextGame(r) {
   r.gi++; r.qi = -1; r.teams = {}; r.checks = null;
   if (r.gi >= PROGRAMME.length) return go(r, 'fin');
-  r.items = build(r, jeu(r)); go(r, 'intro', C.intro);
+  r.items = build(r, jeu(r)); go(r, 'intro', EQUIPE[jeu(r)] ? C.introEquipe : C.intro);
 }
 function makeTeams(r) {
   const t = now(), act = shuffle(r.players.filter(p => !p.off || t - p.off < 3e5)); // absents < 5 min inclus
