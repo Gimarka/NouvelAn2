@@ -69,7 +69,7 @@ export function lancer(nom, volume = 1) {
 const S = () => ({ dest: sortie, harm: .2 });
 export const EFFETS = {
   arrivee: t => { note(72, t, .22, .16, S()); note(79, t + .09, .35, .16, S()); },
-  finQuestion: t => { note(76, t, .5, .16, S()); note(71, t + .14, .5, .15, S()); note(64, t + .28, 1.1, .17, S()); },
+  finQuestion: t => { [72, 76, 79, 84].forEach((n, i) => note(n, t + i * .075, i === 3 ? .7 : .2, .15, { ...S(), att: .003 })); [76, 79].forEach(n => note(n, t + .225, .6, .06, S())); souffle(t + .225, .25, .05, 7000, { q: .7, dest: sortie }); }, // montant et joyeux
   transition: t => { souffle(t, .38, .16, 500, { vers: 3800, q: 1.2, dest: sortie, att: .16 }); note(67, t + .22, .4, .07, S()); note(74, t + .3, .5, .07, S()); },
   tic: (t, haut) => { note(haut ? 88 : 83, t, .07, .13, { dest: sortie, att: .002 }); souffle(t, .03, .06, 2400, { q: 4, dest: sortie }); },
   fete: t => {

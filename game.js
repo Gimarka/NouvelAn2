@@ -78,7 +78,7 @@ function layout(n, kind) { // plateau 100 x 56,25 : objets de taille, angle et p
 const mk = x => ({ ans: {}, dr: {}, ...x });
 function build(r, g) {
   if (g === 'qcm') return draw(r, g, qcm, C.qcm.questions).map(([lvl, q, ...o]) => { const c = shuffle([0, 1, 2, 3]); return mk({ k: 'qcm', lvl, q, opts: c.map(i => o[i]), good: c.indexOf(0), rep: o[0], dur: C.qcm.duree }); });
-  if (g === 'compte') { const ob = shuffle(objets); return MANCHES.slice(0, C.compte.manches).map(([a, b, sec, kind], i) => { const n = a + Math.floor(Math.random() * (b - a + 1)), o = ob[i % ob.length]; return mk({ k: 'compte', n, nom: o[1], file: 'objets/' + o[0], sec, ...layout(n, kind), dur: C.compte.duree }); }); }
+  if (g === 'compte') { const ob = objets; return MANCHES.slice(0, C.compte.manches).map(([a, b, sec, kind], i) => { const n = a + Math.floor(Math.random() * (b - a + 1)), o = ob[i % ob.length]; return mk({ k: 'compte', n, nom: o[1], file: 'objets/' + o[0], sec, ...layout(n, kind), dur: C.compte.duree }); }); }
   if (g === 'quiz') {
     const manche = PROGRAMME.slice(0, r.gi).filter(x => x === g).length, tot = PROGRAMME.filter(x => x === g).length;
     if (!manche || !r.ordre) r.ordre = shuffle(Object.keys(speciales)); // chaque prénom une fois par partie
@@ -279,7 +279,7 @@ export function view(r, who, on) {
   if (ph === 'equipes') v.teams = Object.fromEntries(['R', 'V'].map(t => [t, r.players.filter(p => r.teams[p.id] === t).map(p => p.name)]));
   if (['epreuve', 'avant', 'montre', 'question'].includes(ph)) {
     v.it = { k: it.k, lvl: it.lvl, theme: it.theme, pour: it.pour, nom: it.nom };
-    if (screen && it.file) v.it.img = `/m/${r.code}/${r.gi}-${r.qi}`;
+    if (screen && it.file) { v.it.img = `/m/${r.code}/${r.gi}-${r.qi}`; v.it.net = C.quiz.imageNette / C.quiz.dureeImage; }
     if (screen && ph === 'montre') Object.assign(v.it, { pos: it.pos });
     if (ph === 'question') {
       if (screen) { v.it.q = it.q; v.it.opts = it.opts; } v.nans = [...on].filter(p => it.ans[p]).length;

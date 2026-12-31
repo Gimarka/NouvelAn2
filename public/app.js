@@ -92,8 +92,8 @@ function frame() { // chronos et pixelisation, calés sur l'horloge du serveur
 const imgs = {}; const img = u => { if (!imgs[u]) { imgs[u] = new Image(); imgs[u].src = u; } return imgs[u]; };
 function pixel(c, p) {
   const i = img(c.dataset.img); if (!i.complete || !i.naturalWidth) return;
-  const n = [5, 7, 9, 12, 15, 19, 24, 30, 38, 48][Math.min(9, Math.floor(p * 10))]; if (c.n === n) return; c.n = n;
-  c.width = c.height = n; const x = c.getContext('2d'), r = Math.min(n / i.naturalWidth, n / i.naturalHeight), w = i.naturalWidth * r, h = i.naturalHeight * r;
+  const q = p / (c.dataset.net || 1), n = q >= 1 ? i.naturalWidth : [5, 7, 9, 12, 15, 19, 24, 30, 38, 48][Math.floor(q * 10)]; if (c.n === n) return; c.n = n;
+  c.width = c.height = n; c.style.imageRendering = q >= 1 ? 'auto' : 'pixelated'; const x = c.getContext('2d'), r = Math.min(n / i.naturalWidth, n / i.naturalHeight), w = i.naturalWidth * r, h = i.naturalHeight * r;
   x.imageSmoothingQuality = 'high'; x.drawImage(i, (n - w) / 2, (n - h) / 2, w, h);
 }
 
@@ -131,7 +131,7 @@ function scene(v) {
     case 'question':
       if (i.k === 'qcm') return `<h2>${esc(i.q)}</h2><div class="choix">${i.opts.map((o, n) => `<div class="o${n}">${FORME[n]}<span>${esc(o)}</span></div>`).join('')}</div>${barre(v, repondu(v))}`;
       if (i.k === 'compte') return `<h1>Combien ${de(i.nom)} ?</h1><p class="sous">Entre ton estimation sur ton téléphone</p>${barre(v, repondu(v))}`;
-      if (i.k === 'image') return `<div class="card pix"><canvas data-live="1" data-img="${i.img}" data-at="${v.at}" data-end="${v.end}"></canvas></div>${barre(v, repondu(v))}`;
+      if (i.k === 'image') return `<div class="card pix"><canvas data-live="1" data-img="${i.img}" data-net="${i.net}" data-at="${v.at}" data-end="${v.end}"></canvas></div>${barre(v, repondu(v))}`;
       return `<span class="tag">${i.k === 'film' ? 'Film massacré' : i.pour ? titre(i) : esc(i.theme)}</span><h2 style="max-width:22em">${i.k === 'film' ? `« ${esc(i.q)} »` : esc(i.q)}</h2>${barre(v, repondu(v))}`;
     case 'designe': return `<span class="tag ${i.team}">${EQ[i.team]}</span><h1>${nom(i.name)}</h1><p class="sous">${i.k === 'devine' ? 'Place-toi devant l’écran, dos tourné' : 'Les mots arrivent sur ton téléphone'}</p>${barre(v)}`;
     case 'jeu': return `<span class="tag ${i.team}">${nom(i.name)} · ${EQ[i.team]}${i.lvl ? ` · ${NIV[i.lvl]}` : ''}</span>${i.k === 'devine' ? `<div class="motgeant" data-k="${v.nmot}">${esc(i.word)}</div>` : `<h1>${esc(i.name)} mime</h1>`}<div class="sec" style="font-size:calc(${i.k === 'devine' ? 9 : 14}*var(--u))" data-live="1" data-end="${v.end}"></div>${chrono(v)}<h2 class="menthe">${v.trouves} trouvé${v.trouves > 1 ? 's' : ''}</h2>`;
