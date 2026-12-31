@@ -182,7 +182,7 @@ function advance(r, on) { // fin de phase (temps écoulé ou tout le monde prêt
     case 'montre': return go(r, 'question', r.items[r.qi].dur);
     case 'question': lock(r); return jeu(r) === 'quiz' ? juger(r, on) : corriger(r);
     case 'designe': return skip(r, on);
-    case 'jeu': return finish(r);
+    case 'jeu': { const it = r.items[r.qi]; if (it.grace) return finish(r); it.grace = true; r.at = now(); r.end = r.at + S(C.equipe.grace); return; } // le temps de valider le dernier mot
     case 'validation': return corriger(r);
     case 'correction': return DIRECT[jeu(r)] ? next(r, on) : nextGame(r);
   }
@@ -191,7 +191,7 @@ function finish(r) { const it = r.items[r.qi]; it.ok = it.done.some(d => d.ok); 
 function tirer(r, it) { it.wl = it.done.length < C.faciles ? 1 : hasard(); it.word = word(r, it.k, it.wl); it.motAt = now(); }
 function commencer(r, it) {
   r.passes[it.k][it.pid] += .5; // a vraiment joué : passe après ceux qui ont sauté leur tour
-  it.done = []; tirer(r, it); it.motAt = 0; go(r, 'jeu', C.equipe.duree);
+  it.done = []; it.grace = false; tirer(r, it); it.motAt = 0; go(r, 'jeu', C.equipe.duree);
 }
 const VOTE = { intro: 1, equipes: 1, correction: 1 };
 
@@ -230,7 +230,7 @@ export function act(r, who, m, on) { // who = id joueur ou null (grand écran)
     case 'test': if (r.phase !== 'salon') return false; r.test = !r.test; return true;
     case 'sauter': // mode test : fin immédiate de l'étape en cours
       if (!r.test || r.phase === 'salon' || r.phase === 'fin') return false;
-      if (r.phase === 'designe') commencer(r, it); else advance(r, on); return true;
+      if (r.phase === 'designe') commencer(r, it); else if (r.phase === 'jeu') finish(r); else advance(r, on); return true;
   }
   if (!p) return false;
   switch (m.a) {
@@ -252,7 +252,7 @@ export function act(r, who, m, on) { // who = id joueur ou null (grand écran)
     case 'mot': // au mime c'est le mimeur qui valide ; à « Devine le mot », n'importe quel coéquipier
       if (r.phase !== 'jeu' || !(it.k === 'mime' ? it.pid === who : helpers(r).includes(who)) || m.i !== it.done.length || typeof m.ok !== 'boolean') return false;
       if (t - it.motAt < S(.7)) return false; // deux appuis presque simultanés ne comptent qu'une fois
-      it.done.push({ w: it.word, lvl: it.wl, ok: m.ok }); tirer(r, it); return true;
+      it.done.push({ w: it.word, lvl: it.wl, ok: m.ok }); if (it.grace) finish(r); else tirer(r, it); return true;
   }
   return false;
 }
@@ -290,7 +290,7 @@ export function view(r, who, on) {
     v.it = { k: it.k, team: it.team, name: nm(it.pid), kind: it.kind, ok: ph === 'resultat' ? it.ok : undefined };
     if (ph === 'jeu') {
       if (it.k === 'devine' ? screen : who === it.pid) { v.it.word = it.word; v.it.lvl = it.wl; }
-      v.nmot = it.done.length; v.trouves = it.done.filter(d => d.ok).length; if (me) v.helper = helpers(r).includes(who);
+      v.grace = !!it.grace; v.nmot = it.done.length; v.trouves = it.done.filter(d => d.ok).length; if (me) v.helper = helpers(r).includes(who);
     }
     if (ph === 'resultat') { v.trouves = it.done.filter(d => d.ok).map(d => d.w); }
     if (me) v.chosen = it.pid === who;

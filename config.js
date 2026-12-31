@@ -9,7 +9,7 @@ export const C = {
   qcm: { questions: 16, duree: 20 },
   compte: { manches: 5, duree: 15 },
   quiz: { culture: 3, film: 3, image: 3, dureeCulture: 35, dureeFilm: 45, dureeImage: 24, imageNette: 13 }, // image totalement nette après 13 s, donc visible 11 s
-  equipe: { duree: 80, motsPourMax: 6 }, // devine le mot et mime
+  equipe: { duree: 80, grace: 5, motsPourMax: 6 }, // devine le mot et mime
   faciles: 3, // premiers mots toujours faciles, ensuite difficulté au hasard
   pret: 45,
   validation: { base: 12, parReponse: 12, max: 60 },

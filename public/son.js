@@ -106,5 +106,5 @@ if (typeof document !== 'undefined') setInterval(() => {
   if (!vue || etat() !== 'actif') return;
   ambiance(); if (prochain < ctx.currentTime) prochain = ctx.currentTime + .05; // onglet mis en veille : on repart proprement
   remplir(ctx.currentTime + .5);
-  if (vue.phase === 'jeu' && !vue.pause) { const reste = (vue.end - horloge()) / 1000; if (reste > 0 && ctx.currentTime - dernierTic >= intervalle(reste)) { dernierTic = ctx.currentTime; haut = !haut; jouer('tic', haut); } }
+  if (vue.phase === 'jeu' && !vue.pause && !vue.grace) { const reste = (vue.end - horloge()) / 1000; if (reste > 0 && ctx.currentTime - dernierTic >= intervalle(reste)) { dernierTic = ctx.currentTime; haut = !haut; jouer('tic', haut); } }
 }, 40);
