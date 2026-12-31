@@ -108,7 +108,7 @@ const attente = () => `<div class="ecran" data-k="att"><div class="scene"><h2>R�
 /* ---------- Grand écran ---------- */
 function ecran(v) {
   const s = scene(v), J = JEUX[v.g];
-  const top = v.gi >= 0 && v.phase !== 'fin' ? `<header><span class="etapes">${v.prog.map((_, i) => `<i class="${i < v.gi ? 'ok' : i === v.gi ? 'la' : ''}"></i>`).join('')}</span><span class="f">${J[0]}${v.qi >= 0 && !['validation', 'correction'].includes(v.phase) ? ` · ${v.qi + 1}/${v.n}` : ''}</span><span class="doux">Code ${v.code}</span></header>` : '';
+  const top = v.gi >= 0 && v.phase !== 'fin' ? `<header><span></span><span class="f">${J[0]}</span><span class="doux">Code ${v.code}</span></header>` : '';
   return `<div class="ecran">${top}<section class="scene in" data-k="${v.phase === 'depart' ? 'salon' : v.key}">${s}</section>${pause(v)}${sauter(v)}<div class="son">${btn('son', SON[son.etat()], 'g s')}</div></div>`;
 }
 const SON = { coupe: 'Son coupé', bloque: 'Activer le son', actif: 'Son activé' };
@@ -123,10 +123,10 @@ function scene(v) {
   switch (v.phase) {
     case 'salon': case 'depart': return `<div class="salon"><div class="card qr"><img src="/qr/${v.code}" alt="QR code pour rejoindre"><p>${esc(v.url.replace(/^https?:\/\//, ''))}</p><div class="code">${v.code}</div></div>
       <div class="card gens"><h2>${v.players.length ? `${v.players.length} joueur${v.players.length > 1 ? 's' : ''}` : 'En attente de joueurs'}</h2>${noms(v.players)}${v.phase === 'depart' ? `<div class="sec" data-live="1" data-end="${v.end}"></div>${btn('annuler', 'Annuler', 'c')}` : v.on >= (v.test ? 1 : 2) ? btn('lancer', 'Lancer la partie') : '<p class="doux">Il faut au moins deux joueurs connectés</p>'}${v.phase === 'salon' ? testeur(v) : ''}</div></div>`;
-    case 'intro': return `<span class="tag">Épreuve ${v.gi + 1} sur ${v.prog.length}</span><h1>${J[0]}</h1><p class="sous">${J[1]}</p>${barre(v)}<p class="doux">${v.nready}/${v.on} prêts</p>`;
+    case 'intro': return `<h1>${J[0]}</h1><p class="sous">${J[1]}</p>${barre(v)}<p class="doux">${v.nready}/${v.on} prêts</p>`;
     case 'equipes': return `<h2>Les équipes</h2><div class="eqs">${['R', 'V'].map(t => `<div class="card ${t}"><h2>${EQ[t]}</h2>${noms(v.teams[t])}</div>`).join('')}</div>${chrono(v)}`;
     case 'epreuve': if (i.img) img(i.img); return `<h1>${titre(i)}</h1>${SOUS[i.k] ? `<p class="sous">${SOUS[i.k]}</p>` : ''}`;
-    case 'avant': if (i.img) img(i.img); return `${NIV[i.lvl] && i.k !== 'image' ? `<span class="tag">${NIV[i.lvl]}</span>` : ''}<h1>${i.k === 'compte' ? `Combien ${de(i.nom)} ?` : i.k === 'image' ? 'Image suivante' : `Question ${v.qi + 1}`}</h1>`;
+    case 'avant': if (i.img) img(i.img); return `${NIV[i.lvl] && i.k !== 'image' ? `<span class="tag">${NIV[i.lvl]}</span>` : ''}<h1>${i.k === 'compte' ? `Combien ${de(i.nom)} ?` : i.k === 'image' ? 'Image suivante' : 'Prochaine question'}</h1>`;
     case 'montre': return `<div class="card plateau">${pose(i)}</div>${chrono(v)}`;
     case 'question':
       if (i.k === 'qcm') return `<h2>${esc(i.q)}</h2><div class="choix">${i.opts.map((o, n) => `<div class="o${n}">${FORME[n]}<span>${esc(o)}</span></div>`).join('')}</div>${barre(v, repondu(v))}`;
@@ -136,7 +136,7 @@ function scene(v) {
     case 'designe': return `<span class="tag ${i.team}">${EQ[i.team]}</span><h1>${nom(i.name)}</h1><p class="sous">${i.k === 'devine' ? 'Place-toi devant l’écran, dos tourné' : 'Les mots arrivent sur ton téléphone'}</p>${barre(v)}`;
     case 'jeu': return `<span class="tag ${i.team}">${nom(i.name)} · ${EQ[i.team]}${i.lvl ? ` · ${NIV[i.lvl]}` : ''}</span>${i.k === 'devine' ? `<div class="motgeant" data-k="${v.nmot}">${esc(i.word)}</div>` : `<h1>${esc(i.name)} mime</h1>`}<div class="sec" style="font-size:calc(${i.k === 'devine' ? 9 : 14}*var(--u))" data-live="1" data-end="${v.end}"></div>${chrono(v)}<h2 class="${v.grace ? 'corail' : 'menthe'}">${v.grace ? 'Temps écoulé ! Dernier mot trouvé ?' : `${v.trouves} trouvé${v.trouves > 1 ? 's' : ''}`}</h2>`;
     case 'resultat': { const n = v.trouves.length, mi = i.kind !== 'forfait'; return `<h1 class="${i.ok ? 'menthe' : 'corail'}">${mi ? `${n} mot${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}` : i.ok ? 'Trouvé !' : i.kind === 'forfait' ? 'Forfait' : 'Raté'}</h1>${mi && n ? noms(v.trouves) : ''}`; }
-    case 'validation': return `<h1>Correction</h1><p class="sous">Sur ton téléphone, juge la réponse d’un autre</p><h2 class="jaune">${v.done}/${v.total}</h2>${barre(v)}`;
+    case 'validation': return `<h1>Correction</h1><p class="sous">Sur ton téléphone, juge la réponse d’un autre</p>${barre(v)}`;
     case 'correction': return v.words ? `<h2>Bilan</h2><div class="liste">${v.words.map(w => `<div><span class="tag ${w.team}">${nom(w.n || '—')}</span><b>${esc(w.w || 'Aucun mot')}</b><span class="f ${w.ok ? 'menthe' : 'corail'}">${w.ok ? 'Trouvé' : 'Raté'}</span></div>`).join('')}</div>${chrono(v)}` : revue(v);
     case 'fin': { const n = v.rank.length, long = n > 5; return `<h2>Classement final</h2><div class="rang ${long ? 'deux' : ''}">${v.rank.map((p, k) => `<div class="p${p.pos}" style="animation-delay:${((n - 1 - k) * Math.min(.9, 9 / n)).toFixed(2)}s"><span>${p.pos}</span>${nom(p.n)}<em>${p.pts} pts</em></div>`).join('')}</div>${btn('rejouer', 'Remettre ça', 'm')}`; }
   }
@@ -144,7 +144,7 @@ function scene(v) {
 }
 const pose = i => { const u = i.img; return i.pos.map(([x, y, s, a]) => `<img src="${u}" alt="" style="left:${x}%;top:${y}%;width:${s}%;rotate:${a}deg">`).join(''); };
 function revue(v) {
-  const r = v.rev, tete = `<span class="tag">Réponse ${v.ri + 1}/${v.n}</span>`;
+  const r = v.rev, tete = `<span class="tag">Réponse</span>`;
   const toutes = r.tous && `<ul class="noms avis">${r.tous.map(e => `<li class="${NOTE[e.ok][1]}">${nom(e.n)}<span>${esc(e.v)}</span><b>${NOTE[e.ok][0]}</b></li>`).join('')}</ul>`;
   if (r.k === 'compte') return `${tete}<h2>Il y avait <span class="jaune">${r.rep}</span> ${esc(r.nom)}</h2><div class="card plateau" style="height:52%">${pose(r)}</div><ul class="noms">${r.est.map(e => `<li class="${e.best ? 'moi' : ''}">${nom(e.n)} : ${e.v}</li>`).join('') || '<li>Aucune estimation</li>'}</ul>${chrono(v)}`;
   return `${tete}${r.img ? `<div class="card pix" style="height:calc(${r.tous?.length > 6 ? 11 : 20}*var(--u))"><img src="${r.img}" alt=""></div>` : `<h3 style="max-width:26em">${esc(r.q)}</h3>`}<div class="motgeant" style="font-size:calc(6.5*var(--u))">${esc(r.rep)}</div>${r.tous?.length ? toutes : r.ok.length ? noms(r.ok) : `<p class="sous corail">Personne n’a trouvé</p>`}${chrono(v)}`;

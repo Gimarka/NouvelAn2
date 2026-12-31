@@ -64,10 +64,7 @@ input::placeholder{color:#7a7c95}
 /* grand écran : tout est proportionnel à la fenêtre */
 .ecran{--u:min(1vw,1.78vh);height:100vh;padding:calc(2*var(--u)) calc(3.5*var(--u));display:flex;flex-direction:column;gap:calc(1.6*var(--u));font-size:calc(2*var(--u));overflow:hidden}
 .ecran .card{border-radius:calc(2.4*var(--u));padding:calc(2*var(--u)) calc(2.6*var(--u))}
-.ecran header{display:flex;justify-content:space-between;align-items:center;gap:1em}
-.etapes{display:flex;gap:.45em;align-items:center}
-.etapes i{width:.95em;height:.95em;border-radius:50%;border:3px solid var(--noir);background:var(--carte2)}
-.etapes i.ok{background:var(--menthe)}.etapes i.la{background:var(--jaune);width:2.4em;border-radius:99px}
+.ecran header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1em}.ecran header>:last-child{text-align:right}
 .scene{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2*var(--u));text-align:center}
 .ecran h1{font-size:calc(8*var(--u));text-shadow:0 .06em 0 var(--noir)}
 .ecran h2{font-size:calc(4.4*var(--u))}
