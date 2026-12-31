@@ -1,0 +1,23 @@
+// [niveau 1-4, fichier dans content/images/, réponse, ...variantes]
+export default [
+[1,"pizza.png","Une pizza","part de pizza"],
+[1,"bonhomme-de-neige.png","Un bonhomme de neige"],
+[1,"guitare.png","Une guitare"],
+[1,"manchot.png","Un manchot","pingouin"],
+[1,"cactus.png","Un cactus"],
+[2,"fusee.png","Une fusée"],
+[2,"pieuvre.png","Une pieuvre","poulpe"],
+[2,"croissant.png","Un croissant"],
+[2,"statue-de-la-liberte.png","La statue de la Liberté"],
+[2,"herisson.png","Un hérisson"],
+[3,"saxophone.png","Un saxophone","saxo"],
+[3,"microscope.png","Un microscope"],
+[3,"violon.png","Un violon"],
+[3,"flamant-rose.png","Un flamant rose"],
+[3,"accordeon.png","Un accordéon"],
+[4,"boulier.png","Un boulier"],
+[4,"moai.png","Un moaï","statue de l'île de Pâques"],
+[4,"cheval-de-manege.png","Un cheval de manège","cheval de carrousel"],
+[4,"poupees-russes.png","Des poupées russes","matriochka","poupée russe"],
+[4,"extincteur.png","Un extincteur"],
+];

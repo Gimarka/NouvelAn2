@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: quizz-nouvel-an
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /sante
+    envVars:
+      - key: SECRET # chiffre la sauvegarde gardée par les navigateurs
+        generateValue: true

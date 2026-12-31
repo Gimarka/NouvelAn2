@@ -1,0 +1,23 @@
+// [niveau 1-4, thème, question, réponse, ...variantes acceptées par la correction de secours]
+export default [
+[1,"Sciences","Quel gaz les plantes absorbent-elles pour la photosynthèse ?","Le dioxyde de carbone","CO2","gaz carbonique"],
+[1,"Géographie","Quel est le plus long fleuve de France ?","La Loire"],
+[1,"Histoire","Quel paquebot « insubmersible » a coulé en avril 1912 ?","Le Titanic"],
+[1,"Musique","Quel chanteur était surnommé « The King » ?","Elvis Presley","Elvis"],
+[1,"Culture populaire","Comment s'appelle l'elfe de maison qui reçoit une chaussette de Lucius Malefoy ?","Dobby"],
+[2,"Sport","Dans quel sport s'affrontent les équipes pour le « Super Bowl » ?","Le football américain"],
+[2,"Géographie","Quelle est la capitale du Canada ?","Ottawa"],
+[2,"Insolite","Quel oiseau pond le plus gros œuf du monde mais ne sait pas voler ?","L'autruche"],
+[2,"Cinéma","Quel acteur joue Jack Sparrow ?","Johnny Depp"],
+[2,"Histoire","Sur quelle île Napoléon est-il mort ?","Sainte-Hélène","St Hélène"],
+[2,"Sciences","Quelle est la plus grosse planète du système solaire ?","Jupiter"],
+[3,"Musique","Quel compositeur sourd a écrit l'« Hymne à la joie » ?","Beethoven","Ludwig van Beethoven"],
+[3,"Cinéma","Quel film a remporté 11 Oscars en 2004 en envoyant deux hobbits au volcan ?","Le Seigneur des anneaux : Le Retour du roi","Le retour du roi","Le Seigneur des anneaux 3"],
+[3,"Sport","Quel pays a remporté la première Coupe du monde de football, en 1930 ?","L'Uruguay"],
+[3,"Insolite","Quel est le seul mammifère capable de vol actif ?","La chauve-souris"],
+[3,"Histoire","Quelle maladie a tué environ un tiers des Européens au XIVe siècle ?","La peste noire","La peste"],
+[4,"Géographie","Quelle est la capitale de la Mongolie ?","Oulan-Bator","Oulan Bator","Ulaanbaatar"],
+[4,"Sciences","Quel est l'os le plus long du corps humain ?","Le fémur"],
+[4,"Culture populaire","Quel est le vrai prénom de Voldemort ?","Tom","Tom Jedusor","Tom Elvis Jedusor"],
+[4,"Histoire","Quel traité a mis fin à la Première Guerre mondiale avec l'Allemagne ?","Le traité de Versailles","Versailles"],
+];
