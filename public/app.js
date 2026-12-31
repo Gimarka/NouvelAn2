@@ -14,8 +14,9 @@ const JEUX = { // [titre, règle]
 const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 function rep(cat) {
   const l = REP[cat], g = cat + V?.code + (V?.me?.id || ''), o = l.map((x, i) => [hash(g + i + x) % 9973, x]).sort((a, b) => a[0] - b[0]);
-  return esc(o[(Math.max(0, V?.gi) * 11 + Math.max(0, V?.qi) + (V?.phase === 'correction' && V.g !== 'quiz' ? V.ri || 0 : 0)) % l.length][1]);
+  return esc(o[(Math.max(0, V?.gi) * 11 + Math.max(0, V?.qi) + (V?.phase === 'correction' && V.g === 'compte' ? V.ri || 0 : 0)) % l.length][1]);
 }
+const COUL = ['Rouge, rond', 'Violet, carré', 'Jaune, triangle', 'Vert, losange'];
 const EPR = { culture: ['Culture générale', 'Ce que l’école a tenté de t’apprendre.'], film: ['Film massacré', 'Retrouve le film derrière ce résumé honteux.'], image: ['Images pixelisées', "L'image devient nette petit à petit. Comme tes souvenirs, mais à l'envers."] };
 const NIV = ['', 'Facile', 'Moyen', 'Difficile', 'Expert'], EQ = { R: 'Équipe rouge', V: 'Équipe violette' };
 const ERR = { introuvable: 'Cette partie n’existe pas. Vérifie le code.', prenom: 'Il faut un prénom, même faux.', pris: 'Ce prénom est déjà pris. Sois original.', plein: 'C’est complet.', fini: 'La partie est déjà finie. Bravo la ponctualité.' };
@@ -149,7 +150,7 @@ function revue(v) {
   const r = v.rev, tete = `<span class="tag">Réponse ${v.ri + 1}/${v.n}</span>`;
   const toutes = r.tous && `<ul class="noms avis">${r.tous.map(e => `<li class="${NOTE[e.ok][1]}">${nom(e.n)}<span>${esc(e.v)}</span><b>${NOTE[e.ok][0]}</b></li>`).join('')}</ul>`;
   if (r.k === 'compte') return `${tete}<h2>Il y avait <span class="jaune">${r.rep}</span> ${esc(r.nom)}</h2><div class="card plateau" style="height:52%">${pose(r)}</div><ul class="noms">${r.est.map(e => `<li class="${e.best ? 'moi' : ''}">${nom(e.n)} : ${e.v}</li>`).join('') || '<li>Aucune estimation</li>'}</ul>${chrono(v)}`;
-  return `${tete}${r.img ? `<div class="card pix" style="height:calc(24*var(--u))"><img src="${r.img}" alt=""></div>` : `<h3 style="max-width:26em">${esc(r.q)}</h3>`}<div class="motgeant" style="font-size:calc(6.5*var(--u))">${esc(r.rep)}</div>${r.tous?.length ? toutes : r.ok.length ? noms(r.ok) : `<p class="sous corail">${rep('personne')}</p>`}${chrono(v)}`;
+  return `${tete}${r.img ? `<div class="card pix" style="height:calc(${r.tous?.length > 6 ? 11 : 20}*var(--u))"><img src="${r.img}" alt=""></div>` : `<h3 style="max-width:26em">${esc(r.q)}</h3>`}<div class="motgeant" style="font-size:calc(6.5*var(--u))">${esc(r.rep)}</div>${r.tous?.length ? toutes : r.ok.length ? noms(r.ok) : `<p class="sous corail">${rep('personne')}</p>`}${chrono(v)}`;
 }
 
 /* ---------- Téléphone ---------- */
@@ -170,10 +171,10 @@ function corps(v) {
     case 'avant': return regarde('Lève les yeux', rep('leve'));
     case 'montre': return regarde('Compte !', rep('compter'));
     case 'question': {
-      if (v.mine !== undefined) return `<h2 class="menthe">Verrouillé</h2><p class="gros" style="font-size:2rem">${esc(i.k === 'qcm' ? i.opts[v.mine] : v.mine)}</p><p class="doux">${rep('verrou')}</p>`;
-      if (i.k === 'qcm') return `<h3>${esc(i.q)}</h3><div class="opts">${i.opts.map((o, n) => `<button class="btn o${n}" data-a="rep" data-o='{"v":${n}}'>${FORME[n]}<span>${esc(o)}</span></button>`).join('')}</div>`;
+      if (v.mine !== undefined) return `<h2 class="menthe">Verrouillé</h2>${i.k === 'qcm' ? `<div class="choisi o${v.mine}" role="img" aria-label="${COUL[v.mine]}">${FORME[v.mine]}</div>` : `<p class="gros" style="font-size:2rem">${esc(v.mine)}</p>`}<p class="doux">${rep('verrou')}</p>`;
+      if (i.k === 'qcm') return `<div class="opts couleurs">${FORME.map((f, n) => `<button class="btn o${n}" data-a="rep" data-o='{"v":${n}}' aria-label="${COUL[n]}">${f}</button>`).join('')}</div>`;
       const num = i.k === 'compte';
-      return `<h3>${num ? `Combien ${de(i.nom)} ?` : i.k === 'film' ? 'Quel est ce film ?' : esc(i.q)}</h3>${i.k === 'film' ? `<p class="doux">${esc(i.q)}</p>` : ''}<form data-f="rep" style="display:grid;gap:14px"><input name="rep" ${num ? 'inputmode="numeric" pattern="[0-9]*" maxlength="4"' : 'maxlength="80"'} placeholder="${num ? 'Un nombre' : 'Ta réponse'}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Ta réponse" required><button class="btn">Valider</button></form>`;
+      return `<form data-f="rep" style="display:grid;gap:14px"><input name="rep" ${num ? 'inputmode="numeric" pattern="[0-9]*" maxlength="4"' : 'maxlength="80"'} placeholder="${num ? 'Un nombre' : 'Ta réponse'}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Ta réponse" required><button class="btn">Valider</button></form>`;
     }
     case 'designe': return v.chosen ? `<h2>C'est ton tour</h2><p>${rep('passage')}</p><p class="jaune">${i.k === 'devine' ? 'Va devant le grand écran et tourne-lui le dos. Ensuite, appuie' : 'Le chrono démarre dès que tu découvres le premier mot'}</p>${btn('go', i.k === 'devine' ? 'Dos tourné, je suis prêt' : 'Découvrir le premier mot')}${btn('passer', 'Passer mon tour', 'g s', { sur: 1 })}` : regarde(`${nom(i.name)} s'y colle`, rep(v.me.team === i.team ? 'equipier' : 'spectateur'));
     case 'jeu': {
@@ -183,10 +184,11 @@ function corps(v) {
       return v.helper ? `<h2>Fais deviner ${nom(i.name)}</h2><p>Indices donnés : <b class="jaune">${v.myHints}/${v.max}</b></p>${v.myHints < v.max ? btn('indice', "J'ai donné un indice") : '<p class="corail">Plus d’indices. Tais-toi maintenant</p>'}${btn('verdict', 'Mot trouvé !', 'm', { k: 'trouve' })}${quit}` : regarde(`${nom(i.name)} devine`, rep('spectateur'));
     }
     case 'resultat': return regarde(i.ok ? 'Trouvé !' : 'Raté', rep(i.ok ? 'trouve' : 'rate'));
-    case 'validation': { const c = v.check; return c ? `<p class="doux">${c.k === 'image' ? 'Image pixelisée' : esc(c.q)}</p><div class="card"><p class="doux">${nom(c.name)} a répondu</p><h2 class="jaune">${esc(c.v)}</h2></div><div class="card"><p class="doux">Bonne réponse</p><h3 class="menthe">${esc(c.rep)}</h3></div><div class="trio">${[0, .5, 1].map(n => btn('valide', NOTE[n][0], NOTE[n][1], { i: c.i, ok: n })).join('')}</div>${v.left > 1 ? `<p class="doux">Encore ${v.left} à juger</p>` : ''}` : regarde('Verdict rendu', rep('attente')); }
+    case 'validation': { const c = v.check; return c ? `<div class="card"><p class="doux">${nom(c.name)} a répondu</p><h2 class="jaune">${esc(c.v)}</h2></div><div class="card"><p class="doux">Bonne réponse</p><h3 class="menthe">${esc(c.rep)}</h3></div><div class="trio">${[0, .5, 1].map(n => btn('valide', NOTE[n][0], NOTE[n][1], { i: c.i, ok: n })).join('')}</div>${v.left > 1 ? `<p class="doux">Encore ${v.left} à juger</p>` : ''}` : regarde('Verdict rendu', rep('attente')); }
     case 'correction': {
       if (v.words) return regarde('Bilan', 'Tout est sur le grand écran.') + pret(v, 'Suivant');
-      const m = v.mineRev; return `<p class="doux">Bonne réponse</p><h2 class="jaune">${esc(v.rev.rep)}</h2><p>${m ? `Toi : <b class="${m.ok === 1 ? 'menthe' : m.ok ? 'jaune' : 'corail'}">${esc(m.v)}</b>${m.ok === .5 ? ' (la moitié des points)' : ''}` : `Toi : ${rep('rien')}`}</p>${pret(v, 'Suivant')}`;
+      const m = v.mineRev; if (v.g === 'compte') return `<p class="doux">Ton estimation</p><div class="gros">${m ? m.v : '—'}</div>${pret(v, 'Suivant')}`;
+      return `<h2 class="gros ${!m || !m.ok ? 'corail' : m.ok === 1 ? 'menthe' : ''}">${!m ? 'Rien' : m.ok === 1 ? 'Bon !' : m.ok ? 'À moitié' : 'Faux'}</h2><p>${rep(!m ? 'rien' : m.ok ? 'bon' : 'faux')}</p>${pret(v, 'Suivant')}`;
     }
     case 'fin': { const me = v.rank.find(p => p.me); return `<p class="doux">Position finale</p><div class="gros">${me ? me.pos : '?'}<sup style="font-size:.4em">${me?.pos === 1 ? 'er' : 'e'}</sup></div><h2>${me?.pts ?? 0} points</h2><p>${rep(me?.pos === 1 ? 'premier' : me && me.pos === Math.max(...v.rank.map(p => p.pos)) ? 'dernier' : 'milieu')}</p>`; }
   }
